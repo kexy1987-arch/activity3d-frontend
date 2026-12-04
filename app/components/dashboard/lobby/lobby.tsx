@@ -32,8 +32,14 @@ export default function Lobby({newRoom, setNewRoom, setMsg, joinLobby, player, d
         return () => ws.close();
     }, []);
 
-    async function join(room_id: string, player: Player){
+    async function join(room_id: string, player: Player, state: string){
+        if(state === "playing"){
+            router.push(`/game/${room_id}?playerId=${player.id}`);
+            return;
+        };
+        
         const joined = await joinLobby(room_id, player)
+
         if(joined.room){
             console.log("joined: ", joined);
             router.push(`/room/${joined.room.id}?playerId=${player.id}`);
@@ -50,7 +56,6 @@ export default function Lobby({newRoom, setNewRoom, setMsg, joinLobby, player, d
         }
 
         setMsg(joined.message)
-        console.log("joined: ", joined)
     }
 
     async function delRoom(room_id: string) {
@@ -88,7 +93,7 @@ export default function Lobby({newRoom, setNewRoom, setMsg, joinLobby, player, d
                             <span ><strong>Room name:</strong> {room.name}</span>
                             <span>State: {titleCase(room.state)}</span>
                             <span>Players in: {Object.keys(room.ready_players).length} {room.lobby.length > 1 ? "Players" : "Player"}</span>
-                            <button onClick={() => join(room.id, player)} className="border px-2 rounded-3xl shadow-[var(--shadow)]">{Object.keys(room.ready_players).includes(player.id!) ? "Return" : "Join"}</button>
+                            <button onClick={() => join(room.id, player, room.state)} className="border px-2 rounded-3xl shadow-[var(--shadow)]">{Object.keys(room.ready_players).includes(player.id!) ? "Return" : "Join"}</button>
                         </div>
                     ))}
                 </div>

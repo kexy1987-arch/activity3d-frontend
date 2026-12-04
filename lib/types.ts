@@ -99,3 +99,20 @@ export type CharacterProps = {
     animation?: string;
     color?: string;
 }
+
+export type CardField = {
+    word: string,
+    open: boolean
+}
+
+export type Card = {
+    id?: number;
+    score: number;
+    enabled: boolean;
+    field1: CardField;
+    field2: CardField;
+    field3: CardField;
+    field4: CardField;
+    field5: CardField;
+    field6: CardField;
+}
