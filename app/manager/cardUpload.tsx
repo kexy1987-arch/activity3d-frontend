@@ -1,25 +1,16 @@
 "use client"
 
 import { Card } from "@/lib/types";
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { cards3, cards4, cards5 } from "@/lib/cards";
 
 type C = typeof cards3[0];
 
 type Props = {
     uploadCard: (val: Card) => Promise<{ok: boolean, message: string}>;
-    getCard: (score: number) => Card[];
 }
 
-export default function CardUpload({uploadCard, getCard}: Props){
-    useEffect(() => {
-        async function get(){
-            const card = await getCard(3);
-            console.log("CARD: ", card);
-        }
-
-        get()
-    }, [])
+export default function CardUpload({uploadCard}: Props){
 
 
 

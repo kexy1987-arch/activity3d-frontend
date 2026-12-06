@@ -1,9 +1,8 @@
 import CardUpload from "./cardUpload"
 import type { Card } from "@/lib/types"
-import { getCard } from "@/lib/actions"
 
 export default async function Page(){
-    async function uploadCard(card: Card){
+    async function uploadCard(card: Card): Promise<{ ok: boolean, message: string }>{
         "use server"
         const uploadReq = await fetch(`${process.env.BACKEND_URL}/game-manager/card-upload`, {
             method: "POST",
@@ -18,7 +17,7 @@ export default async function Page(){
 
     return(
         <div>
-            <CardUpload uploadCard={uploadCard} getCard={getCard}/>
+            <CardUpload uploadCard={uploadCard}/>
         </div>
     )
 }

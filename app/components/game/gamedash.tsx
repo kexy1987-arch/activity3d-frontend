@@ -5,7 +5,15 @@ import Image from "next/image"
 import { getCard } from "@/lib/actions"
 import { useState, useEffect, useRef } from "react"
 import { checkAnswer } from "@/lib/actions"
-import { stream, recevieStream, exchangeICE, steamReceive} from "@/lib/helpers"
+import { stream, recevieStream } from "@/lib/helpers"
+
+type FieldKey =
+    | "field1"
+    | "field2"
+    | "field3"
+    | "field4"
+    | "field5"
+    | "field6";
 
 type Props = {
     teams: Team[];
@@ -23,7 +31,7 @@ type Props = {
 }
 
 export default function GameDash({offer, wsRef, roomId, teamRef, word, setWord, answer, setAnswer, teams, currentPlayer, currentTeam, playerId}: Props){
-    const [field, setField] = useState("field1");
+    const [field, setField] = useState<FieldKey>("field1");
     const [isOpen, setIsOpen] = useState(false);    
     const [score, setScore] = useState(3);
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -32,9 +40,9 @@ export default function GameDash({offer, wsRef, roomId, teamRef, word, setWord, 
 
     async function reqCard(score: number){
         const card = await getCard(score);
-        setWord(card.card[field].word);
-        setIsOpen(card.card[field].open);
-        setScore(card.card.score);
+        setWord(card[field].word);
+        setIsOpen(card[field].open);
+        setScore(card.score);
     }
 
     useEffect(() => {
