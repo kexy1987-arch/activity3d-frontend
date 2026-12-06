@@ -81,7 +81,7 @@ export default function Lobby({newRoom, setNewRoom, setMsg, joinLobby, player, d
                     <span>Lobby: {newRoom.lobby.length} players</span>
                 </div>
                 <div className="flex flex-col gap-3 items-center justify-evenly">
-                    <button onClick={() => join(newRoom.id, player)} className="w-[70%] border px-2 rounded-3xl shadow-[var(--shadow)] bg-green-300/70">Join</button>
+                    <button onClick={() => join(newRoom.id, player, "lobby")} className="w-[70%] border px-2 rounded-3xl shadow-[var(--shadow)] bg-green-300/70">Join</button>
                     <button onClick={() => delRoom(newRoom.id)} className="w-[70%] border px-2 rounded-3xl shadow-[var(--shadow)] bg-red-300/70">Delete</button>
                 </div>
             </div>}

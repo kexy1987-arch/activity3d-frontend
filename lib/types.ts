@@ -116,3 +116,8 @@ export type Card = {
     field5: CardField;
     field6: CardField;
 }
+
+export type OfferMessage = {
+    type: "offer";
+    offer: RTCSessionDescriptionInit;
+};

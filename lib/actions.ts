@@ -1,16 +1,31 @@
+"use server"
+
 const backendUrl = process.env.BACKEND_URL
 
-export async function getCard(score: number, round: number){
+export async function getCard(score: number){
     "use server"
-    const cardsReq = await fetch(`${backendUrl}/game/get-card`, {
-        method: "POST",
-        headers: {"Content-Type": "application.json"},
-        body: JSON.stringify({
-            score,
-            round
-        })
-    });
-    const cards = await cardsReq.json();
+    const cardsReq = await fetch(`${backendUrl}/game/get-card?score=${score}`);
+    const card = await cardsReq.json();
 
-    return cards
+    return card
+}
+
+export async function checkAnswer(room_id: string, word: string, answer: string, answering_team_id: string, score: number, open: boolean){
+    "use server"
+    const decisionReq = await fetch(`${backendUrl}/game/check-answer`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            room_id,
+            word,
+            answer,
+            answering_team_id,
+            score,
+            open
+        })
+    })
+
+    return await decisionReq.json();
+
+    
 }

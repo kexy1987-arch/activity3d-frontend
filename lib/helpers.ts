@@ -1,4 +1,8 @@
-import { Team, PathPos, WallProps } from "./types";
+import { Team, PathPos, WallProps, OfferMessage } from "./types";
+
+//-------------------------------------
+// TitleCase
+//-------------------------------------
 
 export function titleCase(str: string): string {
     if(!str) return "";
@@ -8,11 +12,19 @@ export function titleCase(str: string): string {
     return titleCaseArray.join(" ");
 }
 
+//-------------------------------------
+// Microsecond Date to String
+//-------------------------------------
+
 export function microsecondDateToString(dateStr: string): string{
     const fixed = dateStr.replace(/\.\d+/, "");
     const date = new Date(fixed);
     return date.getHours() + ":" + date.getMinutes() + " " + date.toLocaleDateString();
     }
+
+//-------------------------------------
+// Team Ready Check
+//-------------------------------------
 
 export function teamReadyCheck(team: Team, readyPlayers: Record<string, boolean>): boolean{
     const readies = [];
@@ -26,6 +38,10 @@ export function teamReadyCheck(team: Team, readyPlayers: Record<string, boolean>
 
     return res;
 }
+
+//-------------------------------------
+//  Path Position Maker
+//-------------------------------------
 
 export function pathPos({ start, start1, start2, step, step1, step2, length, counter = 0 }: PathPos): [number, number, number][] {
     if (counter >= length) return [];
@@ -46,6 +62,10 @@ export function pathPos({ start, start1, start2, step, step1, step2, length, cou
     ];
 }
 
+//-------------------------------------
+// Path Position Repeater
+//-------------------------------------
+
 export function pathPosRepeater(pathPos: [number, number, number][], xOrY: boolean, amount: number, step = 1 ): [number, number, number][][]{
     const multiplied: [number, number, number][][] = [];
     const target = amount > 0 ? step : step * -1;
@@ -62,14 +82,25 @@ export function pathPosRepeater(pathPos: [number, number, number][], xOrY: boole
     return multiplied
 }
 
+//-------------------------------------
+//  Random Float
+//-------------------------------------
+
 function randFloat(min: number, max: number): number {
     return Math.random() * (max - min) + min;
 }
+
+//-------------------------------------
+//  Random Rotate
+//-------------------------------------
 
 function randRotate(): number{
     return Math.random() * Math.PI * 2;
 }
 
+//-------------------------------------
+//  Random Path Tilted
+//-------------------------------------
 
 export function randomPathTilted({x= 1, y= 1, z= 1, scale = 0, rotate = true}, length: number, width: number, step = 1): WallProps[][]{
     const results: WallProps[][] = [];
@@ -101,6 +132,9 @@ export function randomPathTilted({x= 1, y= 1, z= 1, scale = 0, rotate = true}, l
     return results;
 }
 
+//-------------------------------------
+//  Random Path Flat
+//-------------------------------------
 
 export function randomPathFlat({ x = 1, y = 1, z = 1}, length: number, width: number, step = 1): WallProps[][] {
     const results: WallProps[][] = [];
@@ -130,4 +164,80 @@ export function randomPathFlat({ x = 1, y = 1, z = 1}, length: number, width: nu
         results.push(lengthOutput);
     }
     return results;
+}
+
+//-------------------------------------
+//  Stream
+//-------------------------------------
+
+export async function stream(videoRef: React.RefObject<HTMLVideoElement | null>, ws: WebSocket, pcRef: React.RefObject<RTCPeerConnection | null>){
+    if(!videoRef.current) return;
+    const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true
+    })
+    videoRef.current.srcObject = stream;
+    
+    const pc = pcRef.current = new RTCPeerConnection();
+    stream.getTracks().forEach(track => {
+        pc.addTrack(track, stream)
+    })
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    ws.send(JSON.stringify({
+        event: "camera",
+        type: "offer",
+        offer
+    }))
+}
+
+//-------------------------------------
+//  Stream Receiver
+//-------------------------------------
+
+export async function steamReceive(pc: RTCPeerConnection, ws: WebSocket,  offer: RTCSessionDescriptionInit){
+    await pc.setRemoteDescription(offer);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    ws.send(JSON.stringify({
+        event: "camera",
+        type: "answer",
+        answer,
+    }))
+}
+
+//-------------------------------------
+//  ICE Exchange
+//-------------------------------------
+
+export function exchangeICE(pc: RTCPeerConnection, ws: WebSocket){
+    pc.onicecandidate = e => {
+        if (e.candidate) {
+            ws.send(JSON.stringify({
+                event: "camera", 
+                type: "ice",
+                candidate: e.candidate
+            }))
+        }
+    }
+}
+
+//-------------------------------------
+//  Recevie Stream
+//-------------------------------------
+
+
+
+export async function recevieStream(offer: OfferMessage, ws: WebSocket, remoteVideoRef: React.RefObject<HTMLVideoElement | null>, pcRef: React.RefObject<RTCPeerConnection | null>){
+    const pc = new RTCPeerConnection();
+
+    pcRef.current = pc;
+    
+    pc.ontrack = e => {
+        remoteVideoRef.current!.srcObject = e.streams[0];
+    }
+
+    exchangeICE(pc, ws)
+
+    await steamReceive(pc, ws, offer);
 }
