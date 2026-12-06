@@ -69,7 +69,7 @@ export default function GameDash({offer, wsRef, roomId, teamRef, word, setWord, 
             if(isCurrentPlayer){
                 await stream(videoRef, ws, pcRef);
             } else {
-                await recevieStream(offer, wsRef.current!, remoteVideoRef, pcRef);
+                await recevieStream(offer!, wsRef.current!, remoteVideoRef, pcRef);
             }
         }
 
