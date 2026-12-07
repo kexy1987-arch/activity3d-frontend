@@ -1,6 +1,6 @@
 "use client"
 
-import { OfferMessage, Player, Room, Team } from "@/lib/types"
+import { CameraMessage, Player, Room, Team } from "@/lib/types"
 import { Canvas } from "@react-three/fiber"
 import { Environment, Sky } from "@react-three/drei"
 import { Character } from "@/app/components/models/character"
@@ -33,12 +33,48 @@ export default function Game({roomId, player}: Props){
     const [gameOver, setGameOver] = useState(false);
     const [finnishedTeams, setFinnishedTeams] = useState<Team[] | undefined>();    
     const wsRef = useRef<WebSocket>(null);
-    const [offer, setOffer] = useState<OfferMessage>();
+    const [offer, setOffer] = useState<RTCSessionDescriptionInit>();
+    const pcRef = useRef<RTCPeerConnection>(null);
+
+
+    async function camera(data: CameraMessage){
+        const type = data.type;
+        if (type === "offer") {
+            setOffer(data.offer!);
+        }
+
+        if (type === "answer") {
+            await pcRef.current?.setRemoteDescription(
+                new RTCSessionDescription(data.answer!)
+            )
+        }
+
+        if (type === "ice") {
+            await pcRef.current?.addIceCandidate(
+                new RTCIceCandidate(data.candidate)
+            )
+        }
+    }
     
 
 
     useEffect(() => {
-        let joinedPlayersLength = 0;
+
+        const pc = new RTCPeerConnection();
+
+        pcRef.current = pc;
+
+        pc.onconnectionstatechange = () => {
+            console.log("Connection:", pc.connectionState);
+        };
+
+        pc.oniceconnectionstatechange = () => {
+            console.log("ICE:", pc.iceConnectionState);
+        };
+
+        pc.ontrack = (e) => {
+            console.log("TRACK RECEIVED", e.streams);
+        };
 
         const ws = new WebSocket(`${process.env.NEXT_PUBLIC_WS_URL}/ws/game/${roomId}?player_id=${player.id}`);
 
@@ -51,36 +87,31 @@ export default function Game({roomId, player}: Props){
 
             if(data.event === "player_joined"){
                 const teams = data.room.teams as Team[];
-                const activePlayersLength = data.active_player_ids.length;
-                alert("Joined")
                 setFinnishedTeams(teams)
-                joinedPlayersLength++
-                                
+                setRoom(data.room);
+                const currPlayer = data.room.teams[0].players[0];
+                setCurrentPlayer(currPlayer);
 
-                if(joinedPlayersLength === activePlayersLength){
-                    setRoom(data.room);
-                    const currPlayer = data.room.teams[0].players[0];
-                    setCurrentPlayer(currPlayer);
+                const ownTeam = teams.find(team =>
+                    team.players.find(p => p.id === player.id)
+                )
+                setCurrentTeam(teams[0]);
 
-                    const ownTeam = teams.find(team =>
-                        team.players.find(p => p.id === player.id)
-                    )
-                    setCurrentTeam(teams[0]);
-
-                    if (ownTeam) teamRef.current = ownTeam;
-                    if (teams[0]) team1Pos.current = teams[0].position;
-                    if (teams[1]) team2Pos.current = teams[1].position;
-                    if (teams[2]) team3Pos.current = teams[2].position;
-                    if (teams[3]) team4Pos.current = teams[3].position;
-                }
+                if (ownTeam) teamRef.current = ownTeam;
+                if (teams[0]) team1Pos.current = teams[0].position;
+                if (teams[1]) team2Pos.current = teams[1].position;
+                if (teams[2]) team3Pos.current = teams[2].position;
+                if (teams[3]) team4Pos.current = teams[3].position;
             }
 
             if(data.event === "player_disconnected"){
-                alert("Player disconnected")
+                console.log(data.event);
             }
 
             if(data.event === "camera"){
-                console.log("CAM", data.event)
+                console.log("CAMERA", data.event)
+                
+                camera(data);
             }
             
 
@@ -128,7 +159,7 @@ export default function Game({roomId, player}: Props){
                     ))}
                 </div>
             </div>}
-            <GameDash offer={offer} wsRef={wsRef} roomId={roomId} teamRef={teamRef} word={word} setWord={setWord} answer={answer} setAnswer={setAnswer} teams={room.teams} currentPlayer={currentPlayer} currentTeam={currentTeam} playerId={player.id!}/>
+            <GameDash pcRef={pcRef} offer={offer} wsRef={wsRef} roomId={roomId} teamRef={teamRef} word={word} setWord={setWord} answer={answer} setAnswer={setAnswer} teams={room.teams} currentPlayer={currentPlayer} currentTeam={currentTeam} playerId={player.id!}/>
             <div className="h-full">
                {show && <Canvas>
                     <CameraRig position={team1Pos}/>

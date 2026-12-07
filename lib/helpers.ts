@@ -1,4 +1,4 @@
-import { Team, PathPos, WallProps, OfferMessage } from "./types";
+import { Team, PathPos, WallProps } from "./types";
 
 //-------------------------------------
 // TitleCase
@@ -170,7 +170,7 @@ export function randomPathFlat({ x = 1, y = 1, z = 1}, length: number, width: nu
 //  Stream
 //-------------------------------------
 
-export async function stream(videoRef: React.RefObject<HTMLVideoElement | null>, ws: WebSocket, pcRef: React.RefObject<RTCPeerConnection | null>){
+export async function stream(roomId: string, senderId: string, videoRef: React.RefObject<HTMLVideoElement | null>, ws: WebSocket, pcRef: React.RefObject<RTCPeerConnection | null>){
     if(!videoRef.current) return;
     const stream = await navigator.mediaDevices.getUserMedia({
         video: true,
@@ -179,12 +179,17 @@ export async function stream(videoRef: React.RefObject<HTMLVideoElement | null>,
     videoRef.current.srcObject = stream;
     
     const pc = pcRef.current = new RTCPeerConnection();
+
+    exchangeICE(pcRef, ws);
+
     stream.getTracks().forEach(track => {
         pc.addTrack(track, stream)
     })
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     ws.send(JSON.stringify({
+        room_id: roomId,
+        sender_id: senderId,
         event: "camera",
         type: "offer",
         offer
@@ -195,31 +200,38 @@ export async function stream(videoRef: React.RefObject<HTMLVideoElement | null>,
 //  Stream Receiver
 //-------------------------------------
 
-export async function steamReceive(pc: RTCPeerConnection, ws: WebSocket,  offer: RTCSessionDescriptionInit){
-    await pc.setRemoteDescription(offer);
-    const answer = await pc.createAnswer();
-    await pc.setLocalDescription(answer);
-    ws.send(JSON.stringify({
-        event: "camera",
-        type: "answer",
-        answer,
-    }))
+export async function steamReceive(pcRef: React.RefObject<RTCPeerConnection | null>, ws: WebSocket,  offer: RTCSessionDescriptionInit){
+    if(pcRef.current){
+        await pcRef.current.setRemoteDescription(offer);
+        const answer = await pcRef.current.createAnswer();
+        await pcRef.current.setLocalDescription(answer);
+        ws.send(JSON.stringify({
+            event: "camera",
+            type: "answer",
+            answer,
+        }))
+    }
+    
 }
 
 //-------------------------------------
 //  ICE Exchange
 //-------------------------------------
 
-export function exchangeICE(pc: RTCPeerConnection, ws: WebSocket){
-    pc.onicecandidate = e => {
-        if (e.candidate) {
-            ws.send(JSON.stringify({
-                event: "camera", 
-                type: "ice",
-                candidate: e.candidate
-            }))
+export function exchangeICE(pcRef: React.RefObject<RTCPeerConnection | null>, ws: WebSocket){
+
+    if(pcRef.current){
+        pcRef.current.onicecandidate = e => {
+            if (e.candidate) {
+                ws.send(JSON.stringify({
+                    event: "camera",
+                    type: "ice",
+                    candidate: e.candidate
+                }))
+            }
         }
     }
+    
 }
 
 //-------------------------------------
@@ -228,16 +240,18 @@ export function exchangeICE(pc: RTCPeerConnection, ws: WebSocket){
 
 
 
-export async function recevieStream(offer: OfferMessage, ws: WebSocket, remoteVideoRef: React.RefObject<HTMLVideoElement | null>, pcRef: React.RefObject<RTCPeerConnection | null>){
-    const pc = new RTCPeerConnection();
-
-    pcRef.current = pc;
+export async function recevieStream(offer: RTCSessionDescriptionInit, ws: WebSocket, remoteVideoRef: React.RefObject<HTMLVideoElement | null>, pcRef: React.RefObject<RTCPeerConnection | null>){
     
-    pc.ontrack = e => {
-        remoteVideoRef.current!.srcObject = e.streams[0];
+    if(pcRef.current){
+        pcRef.current.ontrack = e => {
+            remoteVideoRef.current!.srcObject = e.streams[0];
+        }
+
+        exchangeICE(pcRef, ws)
+
+        console.log("RECEIVE")
+
+        await steamReceive(pcRef, ws, offer);
     }
-
-    exchangeICE(pc, ws)
-
-    await steamReceive(pc, ws, offer);
+    
 }

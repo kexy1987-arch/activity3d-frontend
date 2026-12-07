@@ -1,6 +1,6 @@
 "use client"
 
-import { OfferMessage, Player, Team } from "@/lib/types"
+import { Player, Team } from "@/lib/types"
 import Image from "next/image"
 import { getCard } from "@/lib/actions"
 import { useState, useEffect, useRef } from "react"
@@ -27,19 +27,20 @@ type Props = {
     answer: string,
     setAnswer: (answer: string) => void;
     wsRef: React.RefObject<WebSocket | null>;
-    offer: OfferMessage | undefined;
+    offer: RTCSessionDescriptionInit | undefined;
+    pcRef: React.RefObject<RTCPeerConnection | null>;
 }
 
-export default function GameDash({offer, wsRef, roomId, teamRef, word, setWord, answer, setAnswer, teams, currentPlayer, currentTeam, playerId}: Props){
+export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, setWord, answer, setAnswer, teams, currentPlayer, currentTeam, playerId}: Props){
     const [field, setField] = useState<FieldKey>("field1");
     const [isOpen, setIsOpen] = useState(false);    
     const [score, setScore] = useState(3);
     const videoRef = useRef<HTMLVideoElement>(null);
-    const remoteVideoRef = useRef<HTMLVideoElement>(null);
-    const pcRef = useRef<RTCPeerConnection>(null);
 
     async function reqCard(score: number){
-        const card = await getCard(score);
+        const cardReq = await getCard(score);
+        const card = cardReq.card;
+        console.log(card)
         setWord(card[field].word);
         setIsOpen(card[field].open);
         setScore(card.score);
@@ -56,42 +57,34 @@ export default function GameDash({offer, wsRef, roomId, teamRef, word, setWord, 
         
     }, [answer])
 
-    useEffect(() => {
-        
-    
+    useEffect(() => {    
         async function init(ws: WebSocket){
-            if (!ws) return;
+            if (!ws || !currentPlayer?.id || !playerId) return;
 
             if(pcRef.current){
                 pcRef.current.close()
-                pcRef.current = null;
+                pcRef.current = new RTCPeerConnection();
             }
             const isCurrentPlayer = currentPlayer?.id === playerId;
 
             
 
-            if (!videoRef || !remoteVideoRef.current) return;
-
-            console.log("RUN")
+            if (!videoRef) return;
 
             if(isCurrentPlayer){
-                await stream(videoRef, ws, pcRef);
+                await stream(roomId, playerId, videoRef, ws, pcRef);
             } else {
-                await recevieStream(offer!, wsRef.current!, remoteVideoRef, pcRef);
+                if (offer) await recevieStream(offer!, ws, videoRef, pcRef);
             }
         }
 
         init(wsRef.current!);
 
-    }, [currentPlayer?.id])
+    }, [currentPlayer?.id, offer])
 
     return(
         <div className="fixed z-[999] w-full h-full border-8">
-            {word &&
-                <span className="py-5 shadow-[var(--shadow)] text-center absolute top-[50%] left-[50%] translate-[-50%] w-80 h-20 rounded-2xl text-yellow-300 text-2xl bg-green-700" style={{ border: `${isOpen ? "3px solid red" : "3px solid gold"}` }}>
-                    {word}
-                </span>
-            }
+            
             <div className="p-5">
                 <div className={`w-full p-5 flex justify-between p-2 bg-black/50 border-3 rounded-xl shadow-[var(--shadow)]`}>
                     <div className="flex flex-wrap h-fit">
@@ -162,21 +155,20 @@ export default function GameDash({offer, wsRef, roomId, teamRef, word, setWord, 
 
                 </div>
             </div>
-            <div>
+            <div className="p-2 shadow-[var(--shadow)] text-center absolute top-[50%] left-[50%] translate-[-50%] w-fit h-fit rounded-2xl text-yellow-300 text-2xl bg-green-700" style={{
+                border: `${isOpen ? "3px solid red" : "3px solid gold"}`}} >
                 <video 
                     ref={videoRef}
                     autoPlay
                     playsInline
                     muted
-                    className="w-80"
+                    className="w-80 mx-auto rounded-xl border-3"
                 />
-                <video
-                    ref={remoteVideoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="w-80"
-                />
+                {word &&
+                    <span>
+                        {word}
+                    </span>
+                }
             </div>
             {playerId === currentPlayer?.id && <div className="w-full p-5 h-fit absolute bottom-0">
                 <div>

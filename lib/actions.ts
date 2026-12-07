@@ -4,7 +4,11 @@ import { Card } from "./types";
 
 const backendUrl = process.env.BACKEND_URL
 
-export async function getCard(score: number): Promise<Card>{
+type CardRes = {
+    card: Card;
+}
+
+export async function getCard(score: number): Promise<CardRes>{
     "use server"
     const cardsReq = await fetch(`${backendUrl}/game/get-card?score=${score}`);
     return await cardsReq.json();

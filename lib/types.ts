@@ -117,7 +117,11 @@ export type Card = {
     field6: CardField;
 }
 
-export type OfferMessage = {
-    type: "offer";
-    offer: RTCSessionDescriptionInit;
+export type CameraMessage = {
+    event: "camera";
+    type: "offer" | "answer" | "ice";
+    offer?: RTCSessionDescriptionInit;
+    answer?: RTCSessionDescriptionInit;
+    candidate?: RTCIceCandidateInit;
+    from_player_id?: string;
 };
