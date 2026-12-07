@@ -40,7 +40,7 @@ export default function Game({roomId, player}: Props){
     useEffect(() => {
         let joinedPlayersLength = 0;
 
-        const ws = new WebSocket(`ws://localhost:8000/ws/game/${roomId}?player_id=${player.id}`);
+        const ws = new WebSocket(`${process.env.NEXT_PUBLIC_WS_URL}/ws/game/${roomId}?player_id=${player.id}`);
 
         wsRef.current = ws
         

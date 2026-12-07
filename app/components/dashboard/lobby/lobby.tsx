@@ -19,7 +19,7 @@ export default function Lobby({newRoom, setNewRoom, setMsg, joinLobby, player, d
     const router = useRouter();
 
     useEffect(() => {
-        const ws = new WebSocket(`ws://${process.env.BACKEND_URL}/ws/rooms`);
+        const ws = new WebSocket(`${process.env.NEXT_PUBLIC_WS_URL}/ws/rooms`);
 
         ws.onmessage = (event) => {
             const data = JSON.parse(event.data);
