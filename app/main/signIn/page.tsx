@@ -1,10 +1,8 @@
 import { SignInReq } from "@/lib/types";
 import SignIn from "./signIn";
-import { redirect } from "next/navigation";
-import ErrorModal from "@/app/components/error/error";
 
 export default async function Page(){
-    async function signIn(req: SignInReq){
+    async function signIn(req: SignInReq): Promise<string | void>{
         "use server"
         const loginReq = await fetch(`${process.env.BACKEND_URL}/players/login`, {
             method: "POST",
@@ -15,16 +13,9 @@ export default async function Page(){
             const loginRes = await loginReq.json();
             if (loginRes.player_id) {
                 const id = loginRes.player_id;
-                redirect(`/dashboard/${id}`)
+                return id;
             }
-        } else {
-            return (
-                <div>
-                    HI
-                    <ErrorModal msg="Incorrect email or password." />
-                </div>
-            )
-        }        
+        }    
     }
 
 

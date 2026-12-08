@@ -2,9 +2,10 @@
 
 import { SignInReq } from "@/lib/types"
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 
 type Props = {
-    signIn: (val: SignInReq) => void,
+    signIn: (val: SignInReq) => Promise<string | void>,
 }
 
 export default function SignIn({signIn}: Props){
@@ -13,6 +14,7 @@ export default function SignIn({signIn}: Props){
         password: ""
     })
     const [show, setShow] = useState(false);
+    const router = useRouter();
 
     function onInputChange(key: string, value: string){
         setReq(prev => ({
@@ -21,10 +23,19 @@ export default function SignIn({signIn}: Props){
         }))
     }
 
-    function onSubmit(e: React.SubmitEvent<HTMLFormElement>, req: SignInReq){
+    async function onSubmit(e: React.SubmitEvent<HTMLFormElement>, req: SignInReq){
         e.preventDefault();
         setShow(false);
-        setTimeout(() => signIn(req), 1300)        
+        
+        const id = await signIn(req);
+        if(id){
+            setTimeout(() => {
+                router.push(`/dashboard/${id}`);
+            }, 1300);
+        } else {
+            alert("Incorrect email or password");
+        }
+       
     }
 
     useEffect(() => setShow(true), [])
