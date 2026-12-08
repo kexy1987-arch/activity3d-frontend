@@ -169,12 +169,15 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
                         {word}
                     </span>
                 }
+                {playerId !== currentPlayer?.id &&
+                    <div>
+                        <label>Answer:</label>
+                        <input onChange={(e) => setAnswer(e.target.value)} value={answer} type="text" className="border" />
+                    </div>
+                }
             </div>
+            
             {playerId === currentPlayer?.id && <div className="w-full p-5 h-fit absolute bottom-0">
-                <div>
-                    <label>Answer:</label>
-                    <input onChange={(e) => setAnswer(e.target.value)} value={answer} type="text" className="border"/>
-                </div>
                 <div className="bg-red-700/30 p-3 rounded-2xl border-3 shadow-[var(--shadow)] overflow-hidden">
                     <div className="flex justify-between w-100 mx-auto">
                         <div onClick={() => reqCard(3)} className="border-8 text-yellow-300 rounded-lg shadow-[var(--shadow)]">

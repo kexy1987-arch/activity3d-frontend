@@ -35,6 +35,7 @@ export default function Game({roomId, player}: Props){
     const wsRef = useRef<WebSocket>(null);
     const [offer, setOffer] = useState<RTCSessionDescriptionInit>();
     const pcRef = useRef<RTCPeerConnection>(null);
+    const [allJoined, setAllJoined] = useState(false);
 
 
     async function camera(data: CameraMessage){
@@ -87,16 +88,17 @@ export default function Game({roomId, player}: Props){
 
             if(data.event === "player_joined"){
                 const teams = data.room.teams as Team[];
-                setFinnishedTeams(teams)
-                setRoom(data.room);
-                const currPlayer = data.room.teams[0].players[0];
-                setCurrentPlayer(currPlayer);
-
+                if(data.active_player_ids.length === Object.keys(data.room.ready_players).length){
+                    setFinnishedTeams(teams)
+                    setRoom(data.room);
+                    const currPlayer = data.room.teams[0].players[0];
+                    setCurrentPlayer(currPlayer);
+                    setCurrentTeam(teams[0]);
+                }
+                
                 const ownTeam = teams.find(team =>
                     team.players.find(p => p.id === player.id)
                 )
-                setCurrentTeam(teams[0]);
-
                 if (ownTeam) teamRef.current = ownTeam;
                 if (teams[0]) team1Pos.current = teams[0].position;
                 if (teams[1]) team2Pos.current = teams[1].position;
