@@ -25,11 +25,13 @@ export default function SignIn({signIn}: Props){
 
     async function onSubmit(e: React.SubmitEvent<HTMLFormElement>, req: SignInReq){
         e.preventDefault();
-        setShow(false);
+        
         
         const id = await signIn(req);
         if(id){
+            setShow(false);
             setTimeout(() => {
+                
                 router.push(`/dashboard/${id}`);
             }, 1300);
             return;
