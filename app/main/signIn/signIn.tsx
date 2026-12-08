@@ -32,8 +32,10 @@ export default function SignIn({signIn}: Props){
             setTimeout(() => {
                 router.push(`/dashboard/${id}`);
             }, 1300);
+            return;
         } else {
             alert("Incorrect email or password");
+            return;
         }
        
     }
