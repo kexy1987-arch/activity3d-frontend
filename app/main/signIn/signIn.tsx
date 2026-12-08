@@ -49,7 +49,7 @@ export default function SignIn({signIn}: Props){
                 <div className="space-y-5 px-3 pt-5">
                     <div className="grid grid-cols-2">
                         <label>Email:</label>
-                        <input type="email" value={req.email} onChange={(e) => onInputChange("email", e.target.value)} className="rounded-3xl border px-3 bg-white text-black text-center"/>
+                        <input type="email" value={req.email} onChange={(e) => onInputChange("email", e.target.value)} className="rounded-3xl border px-3 bg-white text-black text-center" autoComplete="email"/>
                     </div>
                     <div className="grid grid-cols-2">
                         <label>Password:</label>
