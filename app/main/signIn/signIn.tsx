@@ -5,7 +5,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 
 type Props = {
-    signIn: (val: SignInReq) => Promise<string | void>,
+    signIn: (val: SignInReq) => Promise<{player_id: string, detail: string}>,
 }
 
 export default function SignIn({signIn}: Props){
@@ -27,12 +27,12 @@ export default function SignIn({signIn}: Props){
         e.preventDefault();
         
         
-        const id = await signIn(req);
-        if(id){
+        const loginRes = await signIn(req);
+
+        if(loginRes.player_id){
             setShow(false);
-            setTimeout(() => {
-                
-                router.push(`/dashboard/${id}`);
+            setTimeout(() => {                
+                router.push(`/dashboard/${loginRes.player_id}`);
             }, 1300);
             return;
         } else {
