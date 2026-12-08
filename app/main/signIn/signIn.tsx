@@ -53,7 +53,7 @@ export default function SignIn({signIn}: Props){
                     </div>
                     <div className="grid grid-cols-2">
                         <label>Password:</label>
-                        <input type="password" value={req.password} onChange={(e) => onInputChange("password", e.target.value)} className="rounded-3xl border px-3 bg-white text-black text-center" />
+                        <input type="password" value={req.password} onChange={(e) => onInputChange("password", e.target.value)} className="rounded-3xl border px-3 bg-white text-black text-center" autoComplete="current-password" />
                     </div>
                 </div>
                 <div className="grid grid-cols-2 h-8">
