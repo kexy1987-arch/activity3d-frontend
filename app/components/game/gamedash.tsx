@@ -161,7 +161,6 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
                     ref={videoRef}
                     autoPlay
                     playsInline
-                    muted
                     className="w-80 mx-auto rounded-xl border-3"
                 />
                 {word &&
