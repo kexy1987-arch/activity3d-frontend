@@ -28,6 +28,7 @@ export default function SignIn({signIn}: Props){
         
         
         const loginRes = await signIn(req);
+        alert(`${loginRes.player_id ? loginRes.player_id : loginRes.detail}`)
 
         if(loginRes.player_id){
             setShow(false);
