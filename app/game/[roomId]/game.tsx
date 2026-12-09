@@ -90,7 +90,6 @@ export default function Game({roomId, player}: Props){
 
         ws.onmessage = (event) => {
             const data = JSON.parse(event.data);
-            console.log(data);
 
             if(data.event === "player_joined"){
                 const teams = data.room.teams as Team[];
