@@ -1,5 +1,4 @@
 import Game from "./game";
-import { getCard } from "@/lib/actions";
 
 type Props = {
     params: {
