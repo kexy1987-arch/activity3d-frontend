@@ -2,7 +2,7 @@
 
 import { Player, Team } from "@/lib/types"
 import Image from "next/image"
-import { getCard, getWord } from "@/lib/actions"
+import { getWord } from "@/lib/actions"
 import { useState, useEffect, useRef } from "react"
 import { checkAnswer } from "@/lib/actions"
 import { stream, recevieStream } from "@/lib/helpers"
