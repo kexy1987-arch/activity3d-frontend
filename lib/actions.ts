@@ -1,16 +1,18 @@
 "use server"
 
-import { Card } from "./types";
-
 const backendUrl = process.env.BACKEND_URL
 
-type CardRes = {
-    card: Card;
+type WordRes = {
+    ok: true;
+    word: {
+        open: boolean,
+        word: string
+    }
 }
 
-export async function getCard(score: number): Promise<CardRes>{
+export async function getWord(score: number, field: string, roomId: string): Promise<WordRes>{
     "use server"
-    const cardsReq = await fetch(`${backendUrl}/game/get-card?score=${score}`);
+    const cardsReq = await fetch(`${backendUrl}/game/get-card?score=${score}&field=${field}&room_id=${roomId}`);
     return await cardsReq.json();
 }
 

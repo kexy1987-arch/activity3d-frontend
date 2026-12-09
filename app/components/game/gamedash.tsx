@@ -2,7 +2,7 @@
 
 import { Player, Team } from "@/lib/types"
 import Image from "next/image"
-import { getCard } from "@/lib/actions"
+import { getCard, getWord } from "@/lib/actions"
 import { useState, useEffect, useRef } from "react"
 import { checkAnswer } from "@/lib/actions"
 import { stream, recevieStream } from "@/lib/helpers"
@@ -36,14 +36,45 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
     const [isOpen, setIsOpen] = useState(false);    
     const [score, setScore] = useState(3);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const recognitionRef = useRef<SpeechRecognition>(null);
 
-    async function reqCard(score: number){
-        const cardReq = await getCard(score);
-        const card = cardReq.card;
-        console.log(card)
-        setWord(card[field].word);
-        setIsOpen(card[field].open);
-        setScore(card.score);
+    useEffect(() => {
+        return () => {
+            const stream = videoRef.current?.srcObject as MediaStream | null;
+
+            stream?.getTracks().forEach(track => track.stop());
+        }
+    }, [])
+
+    function recognitionStart(){
+        console.log("RUN")
+        const recognition = new ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition ) as SpeechRecognition;
+        recognitionRef.current = recognition;
+
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.lang = "hu-HU";
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[event.results.length -1][0].transcript.toLowerCase().replace(".", "").trim();
+            console.log("STT: ", transcript)
+            setAnswer(transcript);
+        }
+
+        recognition.start();
+    }
+
+    function recognitionEnd(){
+        if(recognitionRef?.current) recognitionRef.current.stop();
+    }
+
+    async function reqCard(score: number, field: string, roomId: string){
+        const cardReq = await getWord(score, field, roomId);
+        const word = cardReq.word;
+
+        setWord(word.word);
+        setIsOpen(word.open);
+        setScore(score);
     }
 
     useEffect(() => {
@@ -51,8 +82,7 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
             if (answer && teamRef.current) {
                 await checkAnswer(roomId, word, answer, teamRef.current.id!, score, isOpen);
             }
-        }
-        
+        }        
         getDecision();
         
     }, [answer])
@@ -81,6 +111,8 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
         init(wsRef.current!);
 
     }, [currentPlayer?.id, offer])
+
+    
 
     return(
         <div className="fixed z-[999] w-full h-full border-8">
@@ -172,6 +204,7 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
                     <div>
                         <label>Answer:</label>
                         <input onChange={(e) => setAnswer(e.target.value)} value={answer} type="text" className="border" />
+                        <button onMouseDown={() => recognitionStart()} onMouseUp={() => recognitionEnd()} className="border-2 p-2">Hold for Answer</button>
                     </div>
                 }
             </div>
@@ -179,13 +212,13 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
             {playerId === currentPlayer?.id && <div className="w-full p-5 h-fit absolute bottom-0">
                 <div className="bg-red-700/30 p-3 rounded-2xl border-3 shadow-[var(--shadow)] overflow-hidden">
                     <div className="flex justify-between w-100 mx-auto">
-                        <div onClick={() => reqCard(3)} className="border-8 text-yellow-300 rounded-lg shadow-[var(--shadow)]">
+                        <div onClick={() => reqCard(3, field, roomId)} className="border-8 text-yellow-300 rounded-lg shadow-[var(--shadow)]">
                             <div className="w-20 h-35 text-center bg-green-700 text-8xl pt-5">3</div>
                         </div>
-                        <div onClick={() => reqCard(4)} className="border-8 text-yellow-300 rounded-lg shadow-[var(--shadow)]">
+                        <div onClick={() => reqCard(4, field, roomId)} className="border-8 text-yellow-300 rounded-lg shadow-[var(--shadow)]">
                             <div className="w-20 h-35 text-center bg-green-700 text-8xl pt-5">4</div>
                         </div>
-                        <div onClick={() => reqCard(5)} className="border-8 text-yellow-300 rounded-lg shadow-[var(--shadow)]">
+                        <div onClick={() => reqCard(5, field, roomId)} className="border-8 text-yellow-300 rounded-lg shadow-[var(--shadow)]">
                             <div className="w-20 h-35 text-center bg-green-700 text-8xl pt-5">5</div>
                         </div>
                     </div>

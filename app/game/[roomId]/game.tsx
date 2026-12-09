@@ -35,7 +35,15 @@ export default function Game({roomId, player}: Props){
     const wsRef = useRef<WebSocket>(null);
     const [offer, setOffer] = useState<RTCSessionDescriptionInit>();
     const pcRef = useRef<RTCPeerConnection>(null);
-    const [allJoined, setAllJoined] = useState(false);
+
+    useEffect(() => {
+        return () => {
+            pcRef.current?.close();
+            pcRef.current = null;
+            wsRef.current?.close();
+            wsRef.current = null;
+        }
+    }, [])
 
 
     async function camera(data: CameraMessage){
@@ -56,8 +64,6 @@ export default function Game({roomId, player}: Props){
             )
         }
     }
-    
-
 
     useEffect(() => {
 
@@ -98,7 +104,8 @@ export default function Game({roomId, player}: Props){
                 
                 const ownTeam = teams.find(team =>
                     team.players.find(p => p.id === player.id)
-                )
+                );
+
                 if (ownTeam) teamRef.current = ownTeam;
                 if (teams[0]) team1Pos.current = teams[0].position;
                 if (teams[1]) team2Pos.current = teams[1].position;
@@ -110,9 +117,7 @@ export default function Game({roomId, player}: Props){
                 console.log(data.event);
             }
 
-            if(data.event === "camera"){
-                console.log("CAMERA", data.event)
-                
+            if(data.event === "camera"){                
                 camera(data);
             }
             
