@@ -3,9 +3,10 @@
 import { Player, Team } from "@/lib/types"
 import Image from "next/image"
 import { getWord } from "@/lib/actions"
-import { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import { checkAnswer } from "@/lib/actions"
 import { stream, recevieStream } from "@/lib/helpers"
+import Draw from "./draw"
 
 type FieldKey =
     | "field1"
@@ -29,10 +30,12 @@ type Props = {
     wsRef: React.RefObject<WebSocket | null>;
     offer: RTCSessionDescriptionInit | undefined;
     pcRef: React.RefObject<RTCPeerConnection | null>;
+    posRef: React.RefObject<{x: number, y: number}>
+    canvasRef: React.RefObject<HTMLCanvasElement | null>;
 }
 
-export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, setWord, answer, setAnswer, teams, currentPlayer, currentTeam, playerId}: Props){
-    const [field, setField] = useState<FieldKey>("field1");
+export default function GameDash({canvasRef,posRef, pcRef, offer, wsRef, roomId, teamRef, word, setWord, answer, setAnswer, teams, currentPlayer, currentTeam, playerId}: Props){
+    const [field, setField] = useState<FieldKey>("field3");
     const [isOpen, setIsOpen] = useState(false);    
     const [score, setScore] = useState(3);
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -47,7 +50,6 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
     }, [])
 
     function recognitionStart(){
-        console.log("RUN")
         const recognition = new ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition ) as SpeechRecognition;
         recognitionRef.current = recognition;
 
@@ -57,7 +59,6 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
 
         recognition.onresult = (event) => {
             const transcript = event.results[event.results.length -1][0].transcript.toLowerCase().replace(".", "").trim();
-            console.log("STT: ", transcript)
             setAnswer(transcript);
         }
 
@@ -187,14 +188,15 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
 
                 </div>
             </div>
-            <div className="p-2 shadow-[var(--shadow)] text-center absolute top-[50%] left-[50%] translate-[-50%] w-fit h-fit rounded-2xl text-yellow-300 text-2xl bg-green-700" style={{
+            <div className="p-2 space-y-3 shadow-[var(--shadow)] text-center absolute top-[50%] left-[50%] translate-[-50%] w-fit h-fit rounded-2xl text-yellow-300 text-2xl bg-green-700" style={{
                 border: `${isOpen ? "3px solid red" : "3px solid gold"}`}} >
-                <video 
+                {field !== "field3" && <video 
                     ref={videoRef}
                     autoPlay
                     playsInline
                     className="w-80 mx-auto rounded-xl border-3"
-                />
+                />}
+                {field === "field3" && <Draw canvasRef={canvasRef} wsRef={wsRef} currentPlayerId={currentPlayer!.id!} playerId={playerId} posRef={posRef}/>}
                 {word &&
                     <span>
                         {word}
@@ -202,7 +204,7 @@ export default function GameDash({pcRef, offer, wsRef, roomId, teamRef, word, se
                 }
                 {playerId !== currentPlayer?.id &&
                     <div>
-                        <label>Answer:</label>
+                        <label className="mr-1">Answer:</label>
                         <input onChange={(e) => setAnswer(e.target.value)} value={answer} type="text" className="border" />
                         <button onMouseDown={() => recognitionStart()} onMouseUp={() => recognitionEnd()} className="border-2 p-2">Hold for Answer</button>
                     </div>

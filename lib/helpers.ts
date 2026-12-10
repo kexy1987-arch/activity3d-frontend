@@ -255,3 +255,16 @@ export async function recevieStream(offer: RTCSessionDescriptionInit, ws: WebSoc
     }
     
 }
+
+export function clearCanvas( canvasRef: React.RefObject<HTMLCanvasElement | null>){
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.beginPath()
+    
+}

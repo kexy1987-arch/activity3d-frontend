@@ -9,6 +9,7 @@ import World from "@/app/components/world/world"
 import Tile from "@/app/components/models/tile"
 import { useEffect, useRef, useState } from "react"
 import GameDash from "@/app/components/game/gamedash"
+import { clearCanvas } from "@/lib/helpers"
 
 type Props = {
     roomId: string,
@@ -35,6 +36,8 @@ export default function Game({roomId, player}: Props){
     const wsRef = useRef<WebSocket>(null);
     const [offer, setOffer] = useState<RTCSessionDescriptionInit>();
     const pcRef = useRef<RTCPeerConnection>(null);
+    const posRef = useRef({x: 0, y: 0});
+    const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
         return () => {
@@ -138,6 +141,38 @@ export default function Game({roomId, player}: Props){
                     setFinnishedTeams(res.finnished_teams)
                 }
             }
+
+            if(data.event === "drawing"){
+                const {x, y} = data.pos;
+
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return;
+
+                ctx.lineTo(x, y);
+                ctx.stroke();                
+            }
+
+            if(data.event === "start_drawing"){
+
+                console.log("start")
+                const { x, y } = data.pos;
+
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return;
+
+                ctx.moveTo(x, y);
+            }
+
+            if(data.event === "clear_canvas"){
+                clearCanvas(canvasRef);
+                console.log("CLEAR")
+            }
         }
     }, [])
 
@@ -165,7 +200,7 @@ export default function Game({roomId, player}: Props){
                     ))}
                 </div>
             </div>}
-            <GameDash pcRef={pcRef} offer={offer} wsRef={wsRef} roomId={roomId} teamRef={teamRef} word={word} setWord={setWord} answer={answer} setAnswer={setAnswer} teams={room.teams} currentPlayer={currentPlayer} currentTeam={currentTeam} playerId={player.id!}/>
+            <GameDash canvasRef={canvasRef} posRef={posRef} pcRef={pcRef} offer={offer} wsRef={wsRef} roomId={roomId} teamRef={teamRef} word={word} setWord={setWord} answer={answer} setAnswer={setAnswer} teams={room.teams} currentPlayer={currentPlayer} currentTeam={currentTeam} playerId={player.id!}/>
             <div className="h-full">
                {show && <Canvas>
                     <CameraRig position={team1Pos}/>
