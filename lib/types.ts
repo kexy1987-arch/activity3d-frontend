@@ -125,3 +125,10 @@ export type CameraMessage = {
     candidate?: RTCIceCandidateInit;
     from_player_id?: string;
 };
+
+export type RoadJunctionNode = {
+    name: string;
+    field?: string, 
+    position: [number, number, number];
+    connections: RoadJunctionNode[];
+}

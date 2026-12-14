@@ -2,7 +2,7 @@
 
 import { CameraMessage, Player, Room, Team } from "@/lib/types"
 import { Canvas } from "@react-three/fiber"
-import { Environment, Sky } from "@react-three/drei"
+import { Environment, OrbitControls, Sky } from "@react-three/drei"
 import { Character } from "@/app/components/models/character"
 import { CameraRig } from "./cameraFollow"
 import World from "@/app/components/world/world"
@@ -10,6 +10,7 @@ import Tile from "@/app/components/models/tile"
 import { useEffect, useRef, useState } from "react"
 import GameDash from "@/app/components/game/gamedash"
 import { clearCanvas } from "@/lib/helpers"
+import CityWord from "@/app/components/world/city"
 
 type Props = {
     roomId: string,
@@ -20,7 +21,7 @@ type Props = {
 
 export default function Game({roomId, player}: Props){
     const [show, setShow] = useState(false);
-    const team1Pos = useRef<[number, number, number]>([0, 0, 0]);
+    const team1Pos = useRef<[number, number, number]>([80, 0, -180]);
     const team2Pos = useRef<[number, number, number]>([0, 0, 0]);
     const team3Pos = useRef<[number, number, number]>([0, 0, 0]);
     const team4Pos = useRef<[number, number, number]>([0, 0, 0]);
@@ -109,10 +110,10 @@ export default function Game({roomId, player}: Props){
                 );
 
                 if (ownTeam) teamRef.current = ownTeam;
-                if (teams[0]) team1Pos.current = teams[0].position;
-                if (teams[1]) team2Pos.current = teams[1].position;
-                if (teams[2]) team3Pos.current = teams[2].position;
-                if (teams[3]) team4Pos.current = teams[3].position;
+            //  if (teams[0]) team1Pos.current = teams[0].position;
+            //  if (teams[1]) team2Pos.current = teams[1].position;
+            //  if (teams[2]) team3Pos.current = teams[2].position;
+            //  if (teams[3]) team4Pos.current = teams[3].position;
             }
 
             if(data.event === "player_disconnected"){
@@ -200,10 +201,11 @@ export default function Game({roomId, player}: Props){
                     ))}
                 </div>
             </div>}
-            <GameDash canvasRef={canvasRef} posRef={posRef} pcRef={pcRef} offer={offer} wsRef={wsRef} roomId={roomId} teamRef={teamRef} word={word} setWord={setWord} answer={answer} setAnswer={setAnswer} teams={room.teams} currentPlayer={currentPlayer} currentTeam={currentTeam} playerId={player.id!}/>
+            {show && <GameDash canvasRef={canvasRef} posRef={posRef} pcRef={pcRef} offer={offer} wsRef={wsRef} roomId={roomId} teamRef={teamRef} word={word} setWord={setWord} answer={answer} setAnswer={setAnswer} teams={room.teams} currentPlayer={currentPlayer} currentTeam={currentTeam} playerId={player.id!}/>}
             <div className="h-full">
-               {show && <Canvas>
-                    <CameraRig position={team1Pos}/>
+               <Canvas>
+                    {show && <CameraRig position={team1Pos}/>}
+                    <OrbitControls />
                     <Sky 
                         distance={450000}
                         sunPosition={[30, 20, 0]}
@@ -212,16 +214,16 @@ export default function Game({roomId, player}: Props){
                     />
                     <Environment preset="city" />
                     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-                        <planeGeometry args={[40, 112]} />
+                        <planeGeometry args={[200, 400]} />
                         <meshStandardMaterial color="green" />
                     </mesh>
-                    <Tile surface={"/tileImgs/dblueR.jpg"} position={[0, 0, -47]} />
-                    <World />
+                    <CityWord />
+                    {show && <World />}
                     {room.teams[0] && <Character position={team1Pos} animation={"Idle"} gender={"man"} color={"red"} />}
                     {room.teams[1] && <Character position={team2Pos} animation={"Idle"} gender={"man"} color={"green"} />}
                     {room.teams[2] && <Character position={team3Pos} animation={"Idle"} gender={"man"} color={"blue"} />}
                     {room.teams[3] && <Character position={team4Pos} animation={"Idle"} gender={"man"} color={"yellow"} />}                   
-                </Canvas>}
+                </Canvas>
             </div>
         </div>
     )

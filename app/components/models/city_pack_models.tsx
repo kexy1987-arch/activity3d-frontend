@@ -1,0 +1,337 @@
+import { useGLTF } from "@react-three/drei"
+import { JSX } from "react"
+import { SkeletonUtils } from "three/examples/jsm/Addons.js"
+import { useMemo } from "react"
+
+type PrimitiveProps = Omit<JSX.IntrinsicElements['primitive'], 'object'>
+
+
+export function RoadStraigth(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/road_straigth.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function RoadStraigthCrossing(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/road_straigth_crossing.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function RoadCorner(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/road_corner.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function RoadCornerCurved(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/road_corner_curved.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function RoadTSplit(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/road_tsplit.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function RoadJunction(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/road_junction.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Adventurer(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Adventurer.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function AnimatedWomen(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Animated Women.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Bench(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Bench.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Bicycle(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Bicycle.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function BigBuilding(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Big Building.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Billboard(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Billboard.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Box(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Box.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function BrownBulding(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Brown Building.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function BuildingGreen(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Building Green.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function BuildingRedCorner(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Building Red Corner.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function BuildingRed(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Building Red.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function BusStopSign(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Bus Stop Sign.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function BusStop(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Bus Stop.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Bus(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Bus.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Car(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Car.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Cone(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Cone.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function DebrisPapers(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Debris Papers.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Dumpster(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Dumpster.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function FenceEnd(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Fence End.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function FencePiece(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Fence Piece.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Fence(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Fence.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function FireExit(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Fire Exit.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function FireHydrant(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Fire hydrant.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function FloorHole(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Floor Hole.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function FlowerPot(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Flower Pot.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function GbBlank(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Gb Blank.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function GreenHouse(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Greenhouse.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Mailbox(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Mailbox.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Man(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Man.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function ManHoleCover(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Manhole Cover.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function MotorCycle(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Motorcycle.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function PickupTruck(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Pickup Truck.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function PizzaCorner(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/PizzaCorner.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function PlanerAndBushes(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Planter & Bushes.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function PoliceCar(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Police Car.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function PowerBox(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Power Box.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function RbBlank(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Rb Blank.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function RockBandPoster(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Rock Band Poster.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function RoofExit(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Roof Exit.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function SportCar(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Sport Car.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function StopSign(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/StopSign.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function SUV(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/SUV.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function TrafficLight(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Traffic Ligth.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function TrashBagGrey(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/trash bag grey.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function TrashCan(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Trash Can.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Tree(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Tree.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function Van(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Van.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function WashingLine(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Washing Line.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
+
+export function YellowPost(props: PrimitiveProps) {
+    const { scene } = useGLTF('/models/citypack/Yellow Post-it.glb')
+    const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
+    return <primitive object={cloned} {...props} />
+}
