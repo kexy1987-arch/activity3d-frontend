@@ -21,7 +21,7 @@ type Props = {
 
 export default function Game({roomId, player}: Props){
     const [show, setShow] = useState(false);
-    const team1Pos = useRef<[number, number, number]>([80, 0, -180]);
+    const team1Pos = useRef<[number, number, number]>([0, 0, -0.75]);
     const team2Pos = useRef<[number, number, number]>([0, 0, 0]);
     const team3Pos = useRef<[number, number, number]>([0, 0, 0]);
     const team4Pos = useRef<[number, number, number]>([0, 0, 0]);
@@ -39,6 +39,7 @@ export default function Game({roomId, player}: Props){
     const pcRef = useRef<RTCPeerConnection>(null);
     const posRef = useRef({x: 0, y: 0});
     const canvasRef = useRef<HTMLCanvasElement>(null);
+
 
     useEffect(() => {
         return () => {
@@ -219,8 +220,8 @@ export default function Game({roomId, player}: Props){
                     </mesh>
                     <CityWord />
                     {show && <World />}
-                    {room.teams[0] && <Character position={team1Pos} animation={"Idle"} gender={"man"} color={"red"} />}
-                    {room.teams[1] && <Character position={team2Pos} animation={"Idle"} gender={"man"} color={"green"} />}
+                    {room.teams[0] && <Character position={team1Pos} animation={"Idle"} gender={"man"} color={"red"} scale={0.3} />}
+                    {room.teams[1] && <Character position={team2Pos} animation={"Idle"} gender={"man"} color={"green"} scale={0.3}/>}
                     {room.teams[2] && <Character position={team3Pos} animation={"Idle"} gender={"man"} color={"blue"} />}
                     {room.teams[3] && <Character position={team4Pos} animation={"Idle"} gender={"man"} color={"yellow"} />}                   
                 </Canvas>

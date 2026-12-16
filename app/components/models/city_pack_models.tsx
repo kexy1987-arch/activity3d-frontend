@@ -1,45 +1,142 @@
-import { useGLTF } from "@react-three/drei"
+import { useGLTF, Text } from "@react-three/drei"
 import { JSX } from "react"
 import { SkeletonUtils } from "three/examples/jsm/Addons.js"
 import { useMemo } from "react"
 
-type PrimitiveProps = Omit<JSX.IntrinsicElements['primitive'], 'object'>
+type PrimitiveProps = Omit<JSX.IntrinsicElements['primitive'], 'object'> & { scale?: number, rotation?: [number, number, number], position?: [number, number, number] };
 
 
-export function RoadStraigth(props: PrimitiveProps) {
+export function RoadStraigth({label, ...props}: PrimitiveProps & {label?: string}) {
     const { scene } = useGLTF('/models/citypack/road_straigth.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
-    return <primitive object={cloned} {...props} />
+    return ( 
+    <group {...props}>
+        <primitive object={cloned} />
+            {label && (
+                <Text
+                    position={[0, 5, 0]}
+                    fontSize={label === "s2S" ? 2 :0.5}
+                    rotation={[Math.PI / 2, 0, 0]}
+                    color="red"
+                    anchorX="center"
+                    anchorY="middle"
+                >
+                    {label}
+                </Text>
+            )}
+    </group>
+    )
+    
 }
 
-export function RoadStraigthCrossing(props: PrimitiveProps) {
+export function RoadStraigthCrossing({ label, ...props }: PrimitiveProps & { label?: string }) {
     const { scene } = useGLTF('/models/citypack/road_straigth_crossing.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
-    return <primitive object={cloned} {...props} />
+    return (
+        <group {...props}>
+            <primitive object={cloned} />
+            {label && (
+                <Text
+                    position={[0, 5, 0]}
+                    fontSize={2}
+                    rotation={[Math.PI / 2, 0, 0]}
+                    color="red"
+                    anchorX="center"
+                    anchorY="middle"
+                >
+                    {label}
+                </Text>
+            )}
+        </group>
+    )
 }
 
-export function RoadCorner(props: PrimitiveProps) {
+export function RoadCorner({ label, ...props }: PrimitiveProps & { label?: string }) {
     const { scene } = useGLTF('/models/citypack/road_corner.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
-    return <primitive object={cloned} {...props} />
+    return (
+        <group {...props}>
+            <primitive object={cloned} />
+            {label && (
+                <Text
+                    position={[0, 5, 0]}
+                    fontSize={2}
+                    rotation={[Math.PI / 2, 0, 0]}
+                    color="red"
+                    anchorX="center"
+                    anchorY="middle"
+                >
+                    {label}
+                </Text>
+            )}
+        </group>
+    )
 }
 
-export function RoadCornerCurved(props: PrimitiveProps) {
+export function RoadCornerCurved({ label, ...props }: PrimitiveProps & { label?: string }) {
     const { scene } = useGLTF('/models/citypack/road_corner_curved.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
-    return <primitive object={cloned} {...props} />
+    return (
+        <group {...props}>
+            <primitive object={cloned} />
+            {label && (
+                <Text
+                    position={[0, 5, 0]}
+                    fontSize={2}
+                    rotation={[Math.PI / 2, 0, 0]}
+                    color="red"
+                    anchorX="center"
+                    anchorY="middle"
+                >
+                    {label}
+                </Text>
+            )}
+        </group>
+    )
 }
 
-export function RoadTSplit(props: PrimitiveProps) {
+export function RoadTSplit({ label, ...props }: PrimitiveProps & { label?: string }) {
     const { scene } = useGLTF('/models/citypack/road_tsplit.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
-    return <primitive object={cloned} {...props} />
+    return (
+        <group {...props}>
+            <primitive object={cloned} />
+            {label && (
+                <Text
+                    position={[0, 5, 0]}
+                    fontSize={2}
+                    rotation={[Math.PI / 2, 0, 0]}
+                    color="red"
+                    anchorX="center"
+                    anchorY="middle"
+                >
+                    {label}
+                </Text>
+            )}
+        </group>
+    )
 }
 
-export function RoadJunction(props: PrimitiveProps) {
+export function RoadJunction({ label, ...props }: PrimitiveProps & { label?: string }) {
     const { scene } = useGLTF('/models/citypack/road_junction.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
-    return <primitive object={cloned} {...props} />
+    return (
+        <group {...props}>
+            <primitive object={cloned} />
+            {label && (
+                <Text
+                    position={[0, 5, 0]}
+                    fontSize={2}
+                    rotation={[Math.PI / 2, 0, 0]}
+                    color="red"
+                    anchorX="center"
+                    anchorY="middle"
+                >
+                    {label}
+                </Text>
+            )}
+        </group>
+    )
 }
 
 export function Adventurer(props: PrimitiveProps) {
@@ -49,7 +146,7 @@ export function Adventurer(props: PrimitiveProps) {
 }
 
 export function AnimatedWomen(props: PrimitiveProps) {
-    const { scene } = useGLTF('/models/citypack/Animated Women.glb')
+    const { scene } = useGLTF('/models/citypack/Animated Woman.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
     return <primitive object={cloned} {...props} />
 }

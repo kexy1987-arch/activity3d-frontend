@@ -24,22 +24,29 @@ export class Map{
         this.start = start;
     }
 
-    findJunction(parentName: string, currentNode = this.start): RoadJunctionNode | undefined{
+    findJunction( parentName: string, currentNode = this.start,  visited = new Set<RoadJunctionNode>()): RoadJunctionNode | undefined {
 
-        if(currentNode.name === parentName){
+        if (visited.has(currentNode)) {
+            return;
+        }
+
+        visited.add(currentNode);
+
+        if (currentNode.name === parentName) {
             return currentNode;
-        } 
+        }
 
-        if(currentNode.connections){
-            for (const node of currentNode.connections) {
-                const found = this.findJunction(parentName, node);
+        for (const node of currentNode.connections) {
+            const found = this.findJunction(
+                parentName,
+                node,
+                visited
+            );
 
-                if(found){
-                    return found;
-                }
+            if (found) {
+                return found;
             }
         }
-        
 
         return;
     }
@@ -150,14 +157,14 @@ export class Map{
 
         const visited = new Set<RoadJunctionNode>();
 
-        const positions: {name: string, pos:[number, number, number]}[] = [];
+        const positions: {name: string, type: string, pos:[number, number, number]}[] = [];
 
         while (queue.length > 0){
 
             const current = queue.shift()!;
             if (visited.has(current)) continue;
 
-            positions.push({name: current.name, pos: current.position});
+            positions.push({name: current.name, type: current.type, pos: current.position});
             visited.add(current);
 
             if(current.connections.length > 0){
@@ -179,7 +186,7 @@ export class Map{
         const visited = new Set<RoadJunctionNode>();
         const visitedRoads = new Set<string>();
 
-        const roads: {start: [number, number, number], end: [number, number, number]}[] = [];
+        const roads: {startName: string, endName: string, start: [number, number, number], end: [number, number, number]}[] = [];
 
         while (queue.length > 0) {
 
@@ -195,6 +202,8 @@ export class Map{
                         visitedRoads.add(roadKey);
                         
                         roads.push({
+                            startName: current.name,
+                            endName: connection.name,
                             start: current.position,
                             end: connection.position
                         })
@@ -220,16 +229,16 @@ const s1j1 = new RoadJunctionNode("s1", [40, 0, -180], [], "field1", "leftT");
 const s2 = new RoadJunctionNode("s2", [0, 0, -180], [], "field2", "straigth");
 const s3j2 = new RoadJunctionNode("s3", [-50, 0, -180], [], "field3", "leftT");
 const s4 = new RoadJunctionNode("s4", [-80, 0, -180], [], "field4", "cornerTL");
-const j3 = new RoadJunctionNode("j3", [-80, 0, -165], [], "", "bottomT");
+const j3 = new RoadJunctionNode("j3", [-80, 0, -164], [], "", "bottomT");
 const s5 = new RoadJunctionNode("s5", [-80, 0, -150], [], "field5", "cornerTR");
 const s6j4 = new RoadJunctionNode("s6", [-40, 0, -150], [], "field6", "cross");
 const s7j5 = new RoadJunctionNode("s7", [30, 0, -150], [], "field1", "cross");
-const j6 = new RoadJunctionNode("j6", [60, 0, -150], [], "", "rigthT");
+const j6 = new RoadJunctionNode("j6", [64, 0, -150], [], "", "rigthT");
 const s8 = new RoadJunctionNode("s8", [80, 0, -150], [], "field2", "cornerBL");
 const j7 = new RoadJunctionNode("j7", [80, 0, -140], [], "", "topT");
 const s9 = new RoadJunctionNode("s9", [80, 0, -120], [], "field3", "cornerBR");
-const j10 = new RoadJunctionNode("j10", [65, 0, -120], [], "", "leftT");
-const s10j10 = new RoadJunctionNode("s10", [20, 0, -120], [], "field4", "cross");
+const j10 = new RoadJunctionNode("j10", [60, 0, -120], [], "", "leftT");
+const s10j10 = new RoadJunctionNode("s10", [30, 0, -120], [], "field4", "cross");
 const j11 = new RoadJunctionNode("j11", [-10, 0, -120], [], "", "rigthT");
 const s11 = new RoadJunctionNode("s11", [-40, 0, -120], [], "field5", "straigth");
 const j12 = new RoadJunctionNode("j12", [-30, 0, -120], [], "", "leftT");
@@ -238,32 +247,32 @@ const s13 = new RoadJunctionNode("s13", [-80, 0, -90], [], "field1", "cornerTR")
 const j13 = new RoadJunctionNode("j13", [-60, 0, -90], [], "", "cross");
 const s14 = new RoadJunctionNode("s14", [-40, 0, -90], [], "field2", "straigth");
 const j14 = new RoadJunctionNode("j14", [0, 0, -90], [], "", "cross");
-const s15 = new RoadJunctionNode("s15", [15, 0, -90], [], "field3", "straigth")
+const s15 = new RoadJunctionNode("s15", [14, 0, -90], [], "field3", "straigth")
 const j15 = new RoadJunctionNode("j15", [40, 0, -90], [], "", "rigthT");
 const j16 = new RoadJunctionNode("j16", [60, 0, -90], [], "", "cross");
 const s16 = new RoadJunctionNode("s16", [80, 0, -90], [], "field4", "cornerBL");
-const j17 = new RoadJunctionNode("j17", [80, 0, -75], [], "", "topT");
+const j17 = new RoadJunctionNode("j17", [80, 0, -74], [], "", "topT");
 const s17 = new RoadJunctionNode("s17", [80, 0, -60], [], "field5", "cornerBR");
-const s18j18 = new RoadJunctionNode("s18", [15, 0, -60], [], "field6", "cross");
-const j19 = new RoadJunctionNode("j19", [-5, 0, -60], [], "", "rigthT");
+const s18j18 = new RoadJunctionNode("s18", [14, 0, -60], [], "field6", "cross");
+const j19 = new RoadJunctionNode("j19", [-4, 0, -60], [], "", "rigthT");
 const s19j49 = new RoadJunctionNode("s19", [-40, 0, -60], [], "field1", "leftT");
 const j20 = new RoadJunctionNode("j20", [-70, 0, -60], [], "", "rigthT");
 const s20 = new RoadJunctionNode("s20", [-80, 0, -60], [], "field2", "cornerTL");
-const j21 = new RoadJunctionNode("j21", [-80, 0, -45], [], "", "bottomT");
+const j21 = new RoadJunctionNode("j21", [-80, 0, -44], [], "", "bottomT");
 const s21 = new RoadJunctionNode("s21", [-80, 0, -30], [], "field3", "cornerTR");
 const j22 = new RoadJunctionNode("j22", [-70, 0, -30], [], "", "leftT");
 const s22 = new RoadJunctionNode("s22", [-30, 0, -30], [], "field4", "straigth");
 const j23 = new RoadJunctionNode("j23", [-10, 0, -30], [], "", "rigthT");
 const j24 = new RoadJunctionNode("j24", [10, 0, -30], [], "", "leftT");
-const s23 = new RoadJunctionNode("s23", [25, 0, -30], [], "field5", "straigth");
+const s23 = new RoadJunctionNode("s23", [24, 0, -30], [], "field5", "straigth");
 const j25 = new RoadJunctionNode("j25", [60, 0, -30], [], "", "cross");
 const s24 = new RoadJunctionNode("s24", [80, 0, -30], [], "field6", "cornerBL");
 const s25j26 = new RoadJunctionNode("s25", [80, 0, 0], [], "field1", "topT");
 const j27 = new RoadJunctionNode("j27", [60, 0, 0], [], "", "rigthT");
 const s26 = new RoadJunctionNode("s26", [50, 0, 0], [], "field2", "straigth");
-const j28 = new RoadJunctionNode("j28", [10, 0, 0], [], "", "rigthT");
+const j28 = new RoadJunctionNode("j28", [10, 0, 0], [], "", "leftT");
 const s27 = new RoadJunctionNode("s27", [-20, 0, 0], [], "field3", "straigth");
-const j29 = new RoadJunctionNode("s29", [-60, 0, 0], [], "", "cross");
+const j29 = new RoadJunctionNode("j29", [-60, 0, 0], [], "", "cross");
 const s28 = new RoadJunctionNode("s28", [-80, 0, 0], [], "field4", "cornerTL");
 const s29 = new RoadJunctionNode("s29", [-80, 0, 30], [], "field5", "cornerTR");
 const s30 = new RoadJunctionNode("s30", [-40, 0, 30], [], "field6", "straigth");
@@ -271,7 +280,7 @@ const j30 = new RoadJunctionNode("j30", [-10, 0, 30], [], "", "cross");
 const s31 = new RoadJunctionNode("s31", [20, 0, 30], [], "field1", "straigth");
 const j31 = new RoadJunctionNode("j31", [50, 0, 30], [], "", "cross");
 const s32 = new RoadJunctionNode("s32", [80, 0, 30], [], "field2", "cornerBL");
-const j32 = new RoadJunctionNode("j32", [80, 0, 45], [], "", "topT");
+const j32 = new RoadJunctionNode("j32", [80, 0, 44], [], "", "topT");
 const s33j33 = new RoadJunctionNode("s33", [80, 0, 60], [], "field3", "topT");
 const s34 = new RoadJunctionNode("s34", [20, 0, 60], [], "field4", "straigth");
 const j34 = new RoadJunctionNode("j34", [10, 0, 60], [], "", "leftT");
@@ -291,7 +300,7 @@ const s42 = new RoadJunctionNode("s42", [30, 0, 120], [], "field6", "straigth");
 const j43 = new RoadJunctionNode("j43", [10, 0, 120], [], "", "leftT");
 const s43 = new RoadJunctionNode("s43", [-20, 0, 120], [], "field1", "straigth");
 const j44 = new RoadJunctionNode("j44", [-50, 0, 120], [], "", "leftT");
-const j45 = new RoadJunctionNode("j45", [-65, 0, 120], [], "", "cross");
+const j45 = new RoadJunctionNode("j45", [-70, 0, 120], [], "", "cross");
 const s44 = new RoadJunctionNode("s44", [-80, 0, 120], [], "field2", "cornerTL");
 const s45 = new RoadJunctionNode("s45", [-80, 0, 150], [], "field3", "cornerTR");
 const s46 = new RoadJunctionNode("s46", [-50, 0, 150], [], "field4", "straigth");
@@ -305,12 +314,12 @@ const finnish = new RoadJunctionNode("finish", [80, 0, 150], [], "finish", "fini
 // Secondary Roads
 //-------------------------
 
-const c1 = new RoadJunctionNode("c1", [65, 0, -165], [], "", "cornerBL");
+const c1 = new RoadJunctionNode("c1", [j6.position[0], 0, -164], [], "", "cornerBL");
 
-const sj0 = new RoadJunctionNode("sj0", [s3j2.position[0], 0, -165], [], "", "rigthT");
-const sj1 = new RoadJunctionNode("sj1", [s6j4.position[0], 0, -165], [], "", "leftT");
-const sj2 = new RoadJunctionNode("sj2", [s7j5.position[0], 0, -165], [], "", "leftT");
-const sj3 = new RoadJunctionNode("sj3", [s1j1.position[0], 0, -165], [], "", "rigthT");
+const sj0 = new RoadJunctionNode("sj0", [s3j2.position[0], 0, -164], [], "", "rigthT");
+const sj1 = new RoadJunctionNode("sj1", [s6j4.position[0], 0, -164], [], "", "leftT");
+const sj2 = new RoadJunctionNode("sj2", [s7j5.position[0], 0, -164], [], "", "leftT");
+const sj3 = new RoadJunctionNode("sj3", [s1j1.position[0], 0, -164], [], "", "rigthT");
 
 const c2 = new RoadJunctionNode("c2", [60, 0, -140], [], "", "cornerTL");
 const c15 = new RoadJunctionNode("c15", [60, 0, -130], [], "", "cornerBR");
@@ -319,63 +328,63 @@ const sj4 = new RoadJunctionNode("sj4", [s7j5.position[0], 0, -130], [], "", "cr
 const sj5 = new RoadJunctionNode("sj5", [j11.position[0], 0, -130], [], "", "leftT");
 const sj6 = new RoadJunctionNode("sj6", [s6j4.position[0], 0, -130], [], "", "rigthT");
 
-const c3 = new RoadJunctionNode("c3", [-80, 0, -130], [], "", "cornerTL");
-const c4 = new RoadJunctionNode("c4", [-60, 0, -105], [], "", "cornerTL");
+const c3 = new RoadJunctionNode("c3", [s12j48.position[0], 0, -130], [], "", "cornerTL");
+const c4 = new RoadJunctionNode("c4", [j13.position[0], 0, -104], [], "", "cornerTL");
 
-const sj7 = new RoadJunctionNode("sj7", [j12.position[0], 0, -105], [], "", "rigthT");
-const sj8 = new RoadJunctionNode("sj8", [j14.position[0], 0, -105], [], "", "leftT");
-const sj9 = new RoadJunctionNode("sj9", [s10j10.position[0], 0, -105], [], "", "rigthT");
-
-
-const c5 = new RoadJunctionNode("c5", [60, 0, -105], [], "", "cornerBL");
-
-const sj10 = new RoadJunctionNode("sj10", [j16.position[0], 0, -75], [], "", "rigthT");
-const sj11 = new RoadJunctionNode("sj11", [s18j18.position[0], 0, -75], [], "", "leftT");
-const sj12 = new RoadJunctionNode("sj12", [j14.position[0], 0, -75], [], "", "rigthT");
-const sj13 = new RoadJunctionNode("sj13", [j19.position[0], 0, -75], [], "", "leftT");
-const sj14 = new RoadJunctionNode("sj14", [j13.position[0], 0, -15], [], "", "rigthT");
-
-const c6 = new RoadJunctionNode("c6", [70, 0, -75], [], "", "cornerTL");
-const c7 = new RoadJunctionNode("c7", [-60, 0, -45], [], "", "cornerBL");
-
-const sj15 = new RoadJunctionNode("sj15", [s19j49.position[0], 0, -45], [], "", "rigthT");
-const sj16 = new RoadJunctionNode("sj16", [j23.position[0], 0, -45], [], "", "leftT");
-const sj17 = new RoadJunctionNode("sj17", [s18j18.position[0], 0, -45], [], "", "rigthT");
+const sj7 = new RoadJunctionNode("sj7", [j12.position[0], 0, -104], [], "", "rigthT");
+const sj8 = new RoadJunctionNode("sj8", [j14.position[0], 0, -104], [], "", "leftT");
+const sj9 = new RoadJunctionNode("sj9", [s10j10.position[0], 0, -104], [], "", "rigthT");
 
 
-const c8 = new RoadJunctionNode("c8", [70, 0, -15], [], "", "cornerTR");
+const c5 = new RoadJunctionNode("c5", [j15.position[0], 0, -104], [], "", "cornerBL");
 
-const sj18 = new RoadJunctionNode("sj18", [j25.position[0], 0, -15], [], "", "topT");
-const sj19 = new RoadJunctionNode("sj19", [j24.position[0], 0, -15], [], "", "rigthT");
-const sj20 = new RoadJunctionNode("sj20", [j29.position[0], 0, -15], [], "", "leftT");
+const sj10 = new RoadJunctionNode("sj10", [j16.position[0], 0, -74], [], "", "rigthT");
+const sj11 = new RoadJunctionNode("sj11", [s18j18.position[0], 0, -74], [], "", "leftT");
+const sj12 = new RoadJunctionNode("sj12", [j14.position[0], 0, -74], [], "", "rigthT");
+const sj13 = new RoadJunctionNode("sj13", [j19.position[0], 0, -74], [], "", "leftT");
+const sj14 = new RoadJunctionNode("sj14", [j13.position[0], 0, -74], [], "", "rigthT");
 
-const c9 = new RoadJunctionNode("c9", [80, 0, 15], [], "", "cornerBR");
+const c6 = new RoadJunctionNode("c6", [j20.position[0], 0, -74], [], "", "cornerTL");
+const c7 = new RoadJunctionNode("c7", [j25.position[0], 0, -44], [], "", "cornerBL");
 
-const sj21 = new RoadJunctionNode("sj21", [j29.position[0], 0, 15], [], "", "rigthT");
-const sj22 = new RoadJunctionNode("sj22", [j30.position[0], 0, 15], [], "", "leftT");
-const sj23 = new RoadJunctionNode("sj23", [j28.position[0], 0, 15], [], "", "rigthT");
-const sj24 = new RoadJunctionNode("sj24", [j31.position[0], 0, 15], [], "", "leftT");
+const sj15 = new RoadJunctionNode("sj15", [s19j49.position[0], 0, -44], [], "", "rigthT");
+const sj16 = new RoadJunctionNode("sj16", [j23.position[0], 0, -44], [], "", "leftT");
+const sj17 = new RoadJunctionNode("sj17", [s18j18.position[0], 0, -44], [], "", "rigthT");
 
-const c10 = new RoadJunctionNode("c10", [75, 0, 45], [], "", "cornerTL");
 
-const sj25 = new RoadJunctionNode("sj25", [j31.position[0], 0, 45], [], "", "rigthT");
-const sj26 = new RoadJunctionNode("sj26", [j30.position[0], 0, 45], [], "", "rigthT");
+const c8 = new RoadJunctionNode("c8", [j22.position[0], 0, -14], [], "", "cornerTR");
 
-const c11 = new RoadJunctionNode("c11", [75, 0, 75], [], "", "cornerTL");
+const sj18 = new RoadJunctionNode("sj18", [j25.position[0], 0, -14], [], "", "topT");
+const sj19 = new RoadJunctionNode("sj19", [j24.position[0], 0, -14], [], "", "rigthT");
+const sj20 = new RoadJunctionNode("sj20", [j29.position[0], 0, -14], [], "", "leftT");
 
-const sj27 = new RoadJunctionNode("sj27", [j36.position[0], 0, 75], [], "", "rigthT");
-const sj28 = new RoadJunctionNode("sj28", [j34.position[0], 0, 75], [], "", "rigthT");
-const sj29 = new RoadJunctionNode("sj29", [j40.position[0], 0, 75], [], "", "leftT");
+const c9 = new RoadJunctionNode("c9", [s25j26.position[0], 0, 14], [], "", "cornerBR");
 
-const c12 = new RoadJunctionNode("c12", [80, 0, 75], [], "", "cornerBR");
-const c13 = new RoadJunctionNode("c13", [80, 0, 105], [], "", "cornerBR");
+const sj21 = new RoadJunctionNode("sj21", [j29.position[0], 0, 14], [], "", "rigthT");
+const sj22 = new RoadJunctionNode("sj22", [j30.position[0], 0, 14], [], "", "leftT");
+const sj23 = new RoadJunctionNode("sj23", [j28.position[0], 0, 14], [], "", "rigthT");
+const sj24 = new RoadJunctionNode("sj24", [j31.position[0], 0, 14], [], "", "leftT");
 
-const sj30 = new RoadJunctionNode("sj30", [j47.position[0], 0, 105], [], "", "leftT");
-const sj31 = new RoadJunctionNode("sj31", [j43.position[0], 0, 105], [], "", "rigthT");
-const sj32 = new RoadJunctionNode("sj32", [j46.position[0], 0, 105], [], "", "leftT");
-const sj33 = new RoadJunctionNode("sj33", [j44.position[0], 0, 105], [], "", "rigthT");
+const c10 = new RoadJunctionNode("c10", [-70, 0, 44], [], "", "cornerTL");
 
-const c14 = new RoadJunctionNode("c14", [-70, 0, 105], [], "", "cornerTR");
+const sj25 = new RoadJunctionNode("sj25", [j31.position[0], 0, c10.position[2]], [], "", "rigthT");
+const sj26 = new RoadJunctionNode("sj26", [j30.position[0], 0, c10.position[2]], [], "", "rigthT");
+
+const c11 = new RoadJunctionNode("c11", [j37.position[0], 0, 74], [], "", "cornerTL");
+
+const sj27 = new RoadJunctionNode("sj27", [j36.position[0], 0, c11.position[2]], [], "", "rigthT");
+const sj28 = new RoadJunctionNode("sj28", [j34.position[0], 0, c11.position[2]], [], "", "rigthT");
+const sj29 = new RoadJunctionNode("sj29", [j40.position[0], 0, c11.position[2]], [], "", "leftT");
+
+const c12 = new RoadJunctionNode("c12", [s33j33.position[0], 0, c11.position[2]], [], "", "cornerBR");
+const c13 = new RoadJunctionNode("c13", [s41j41.position[0], 0, 134], [], "", "cornerBR");
+
+const sj30 = new RoadJunctionNode("sj30", [j47.position[0], 0, c13.position[2]], [], "", "leftT");
+const sj31 = new RoadJunctionNode("sj31", [j43.position[0], 0, c13.position[2]], [], "", "rigthT");
+const sj32 = new RoadJunctionNode("sj32", [j46.position[0], 0, c13.position[2]], [], "", "leftT");
+const sj33 = new RoadJunctionNode("sj33", [j44.position[0], 0, c13.position[2]], [], "", "rigthT");
+
+const c14 = new RoadJunctionNode("c14", [j45.position[0], 0, c13.position[2]], [], "", "cornerTR");
 
 
 //----------------------------
@@ -460,10 +469,10 @@ map.addJunction(j13, s13);
 
 map.addJunction(s13, j13);
 map.addJunction(sj14, j13);
-map.addJunction(c4, sj13);
-map.addJunction(s14, s13);
+map.addJunction(c4, j13);
+map.addJunction(s14, j13);
 
-map.addJunction(s13, s14);
+map.addJunction(j13, s14);
 map.addJunction(j14, s14);
 
 map.addJunction(s14, j14);
@@ -521,11 +530,11 @@ map.addJunction(j21, s21);
 map.addJunction(j22, s21);
 
 map.addJunction(s21, j22);
-map.addJunction(c7, j22);
+map.addJunction(c8, j22);
 map.addJunction(s22, j22);
 
 map.addJunction(j22, s22);
-map.addJunction(j23, s23);
+map.addJunction(j23, s22);
 
 map.addJunction(s23, j23);
 map.addJunction(sj16, j23);
@@ -547,7 +556,7 @@ map.addJunction(j25, s24);
 map.addJunction(s25j26, s24);
 
 map.addJunction(s24, s25j26);
-map.addJunction(c8, s25j26);
+map.addJunction(c9, s25j26);
 map.addJunction(j27, s25j26);
 
 map.addJunction(s25j26, j27);
@@ -627,14 +636,13 @@ map.addJunction(j37, s37);
 
 map.addJunction(s37, j37);
 map.addJunction(j45, j37);
-map.addJunction(c10, j37);
+map.addJunction(c11, j37);
 map.addJunction(s38, j37);
 
 map.addJunction(j37, s38);
 map.addJunction(j39, s38);
 
 map.addJunction(s38, j39);
-map.addJunction(sj27, j39);
 map.addJunction(s39, j39);
 
 map.addJunction(j39, s39);
@@ -648,7 +656,7 @@ map.addJunction(j40, s40);
 map.addJunction(s41j41, s40);
 
 map.addJunction(s40, s41j41);
-map.addJunction(c12, s41j41);
+map.addJunction(c13, s41j41);
 map.addJunction(s42, s41j41);
 
 map.addJunction(s41j41, s42);
@@ -666,7 +674,7 @@ map.addJunction(sj33, j44);
 map.addJunction(j45, j44);
 
 map.addJunction(j44, j45);
-map.addJunction(c13, j45);
+map.addJunction(c14, j45);
 map.addJunction(j37, j45);
 map.addJunction(s44, j45);
 
@@ -858,7 +866,7 @@ map.addJunction(sj27, c11);
 
 map.addJunction(c11, sj27);
 map.addJunction(j36, sj27);
-map.addJunction(sj28, j27);
+map.addJunction(sj28, sj27);
 
 map.addJunction(sj27, sj28);
 map.addJunction(j34, sj28);

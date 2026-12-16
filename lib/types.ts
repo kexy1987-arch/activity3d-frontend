@@ -98,6 +98,7 @@ export type CharacterProps = {
     position: React.RefObject<[number, number, number]>;
     animation?: string;
     color?: string;
+    scale?: number;
 }
 
 export type CardField = {
@@ -125,10 +126,3 @@ export type CameraMessage = {
     candidate?: RTCIceCandidateInit;
     from_player_id?: string;
 };
-
-export type RoadJunctionNode = {
-    name: string;
-    field?: string, 
-    position: [number, number, number];
-    connections: RoadJunctionNode[];
-}
