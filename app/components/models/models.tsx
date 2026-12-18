@@ -8,11 +8,25 @@ import { useFrame } from "@react-three/fiber";
 type PrimitiveProps = Omit<JSX.IntrinsicElements['primitive'], 'object'>
 
 
-export function Man({animation = "Idle", color, position, ...props }: PrimitiveProps & { animation?: string, color?: string, position: React.RefObject<[number, number, number]> }) {
+export function Man({ 
+    color, 
+    position, 
+    setIsPlayerArrived, 
+    ...props }: PrimitiveProps 
+    & { animation?: string, 
+        color?: string, 
+        position: React.RefObject<[number, number, number][]>, 
+        setIsPlayerArrived: (val: string) => void 
+    }) {
+
     const { scene, animations } = useGLTF('/models/man.glb')
     const groupRef = useRef<THREE.Group>(null);
     const target = useRef(new THREE.Vector3());
     const direction = useRef(new THREE.Vector3);
+    const pathIndex = useRef(0);
+    const previousRoute = useRef(position.current);
+    const arrivalRef = useRef(false);
+
     const cloned = useMemo(() => {
         const c = SkeletonUtils.clone(scene);
         if(color){
@@ -46,9 +60,9 @@ export function Man({animation = "Idle", color, position, ...props }: PrimitiveP
         if (!groupRef.current) return;
 
         groupRef.current.position.set(
-            position.current[0],
-            position.current[1],
-            position.current[2]
+            position.current[pathIndex.current][0],
+            position.current[pathIndex.current][1],
+            position.current[pathIndex.current][2]
         );
     }, [])
     
@@ -63,19 +77,44 @@ export function Man({animation = "Idle", color, position, ...props }: PrimitiveP
     }, [actions]);
 
     useFrame((_, delta) => {
-        if (!groupRef.current || !position.current) return;
+        if(position.current.length <= 1) return;
+        if (previousRoute.current !== position.current) {
+            previousRoute.current = position.current;
+            
+            pathIndex.current = 0;
+            arrivalRef.current = false;
 
-        target.current.set(...position.current);
+            if (
+                groupRef.current &&
+                position.current.length > 0
+            ) {
+                groupRef.current.position.set(
+                    ...position.current[0]
+                );
+            }
+        }
+
+
+        if (!groupRef.current || !position.current) return;
+        const positions = position.current
+
+        target.current.set(...positions[pathIndex.current]);
 
         direction.current.subVectors(target.current, groupRef.current.position);
 
         const distance = direction.current.length();
         const moving = distance > 0.3;
 
+        groupRef.current.rotation.y =
+            Math.atan2(
+                direction.current.x,
+                direction.current.z
+            );
+
         if(moving) {
             direction.current.normalize();
 
-            const speed = 1;
+            const speed = 10;
             const step = speed * delta;
 
             groupRef.current.position.add(
@@ -103,8 +142,23 @@ export function Man({animation = "Idle", color, position, ...props }: PrimitiveP
                     ?.reset()
                     .fadeIn(0.2)
                     .play();
+
+
+                
             }
         }
+
+        if( !moving) {
+            if (pathIndex.current !== positions.length - 1) {
+                pathIndex.current++;
+            } else if (!arrivalRef.current) {
+                arrivalRef.current = true;
+                setIsPlayerArrived(color!);
+
+                console.log("arrived")
+            }
+        } 
+        
     });
 
 

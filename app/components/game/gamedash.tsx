@@ -32,9 +32,11 @@ type Props = {
     pcRef: React.RefObject<RTCPeerConnection | null>;
     posRef: React.RefObject<{x: number, y: number}>
     canvasRef: React.RefObject<HTMLCanvasElement | null>;
+    showDash: boolean;
+    setShowDash: (val: boolean) => void;
 }
 
-export default function GameDash({canvasRef,posRef, pcRef, offer, wsRef, roomId, teamRef, word, setWord, answer, setAnswer, teams, currentPlayer, currentTeam, playerId}: Props){
+export default function GameDash({showDash, setShowDash, canvasRef,posRef, pcRef, offer, wsRef, roomId, teamRef, word, setWord, answer, setAnswer, teams, currentPlayer, currentTeam, playerId}: Props){
     const [field, setField] = useState<FieldKey>("field3");
     const [isOpen, setIsOpen] = useState(false);    
     const [score, setScore] = useState(3);
@@ -76,6 +78,15 @@ export default function GameDash({canvasRef,posRef, pcRef, offer, wsRef, roomId,
         setWord(word.word);
         setIsOpen(word.open);
         setScore(score);
+        setShowDash(true);
+
+        const ws = wsRef.current;
+
+        if(ws){
+            ws.send(JSON.stringify({
+                event: "card_selected"
+            }))
+        }
     }
 
     useEffect(() => {
@@ -188,7 +199,7 @@ export default function GameDash({canvasRef,posRef, pcRef, offer, wsRef, roomId,
 
                 </div>
             </div>
-            <div className="p-2 space-y-3 shadow-[var(--shadow)] text-center absolute top-[50%] left-[50%] translate-[-50%] w-fit h-fit rounded-2xl text-yellow-300 text-2xl bg-green-700" style={{
+            {showDash && <div className="p-2 space-y-3 shadow-[var(--shadow)] text-center absolute top-[50%] left-[50%] translate-[-50%] w-fit h-fit rounded-2xl text-yellow-300 text-2xl bg-green-700" style={{
                 border: `${isOpen ? "3px solid red" : "3px solid gold"}`}} >
                 {field !== "field3" && <video 
                     ref={videoRef}
@@ -209,9 +220,9 @@ export default function GameDash({canvasRef,posRef, pcRef, offer, wsRef, roomId,
                         <button onMouseDown={() => recognitionStart()} onMouseUp={() => recognitionEnd()} className="border-2 p-2">Hold for Answer</button>
                     </div>
                 }
-            </div>
+            </div>}
             
-            {playerId === currentPlayer?.id && <div className="w-full p-5 h-fit absolute bottom-0">
+            {playerId === currentPlayer?.id && !word && <div className="w-full p-5 h-fit absolute bottom-0">
                 <div className="bg-red-700/30 p-3 rounded-2xl border-3 shadow-[var(--shadow)] overflow-hidden">
                     <div className="flex justify-between w-100 mx-auto">
                         <div onClick={() => reqCard(3, field, roomId)} className="border-8 text-yellow-300 rounded-lg shadow-[var(--shadow)]">
@@ -224,7 +235,7 @@ export default function GameDash({canvasRef,posRef, pcRef, offer, wsRef, roomId,
                             <div className="w-20 h-35 text-center bg-green-700 text-8xl pt-5">5</div>
                         </div>
                     </div>
-                </div>                
+                </div>
             </div>}
         </div>
     )

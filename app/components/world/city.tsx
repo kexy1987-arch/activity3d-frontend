@@ -4,20 +4,13 @@ import { memo } from "react";
 import * as City from "../models/city_pack_models"
 import map from "@/lib/map";
 import { Fragment } from "react";
-import { pathPos } from "@/lib/helpers";
-
-type Junction = {
-    name: string,
-    type: string,
-    pos: [number, number, number]
-}
+import type { Junction } from "@/lib/types";
 
 const roadHeigth = -0.06;
 
 
 const junctionPositions = map.getJunctionPositions();
 junctionPositions.forEach(p => p.pos[1] = roadHeigth);
-console.log(junctionPositions);
 const roadPositions = map.getRoadStartAndEndPos();
 roadPositions.forEach(p => {
     p.start[1] = roadHeigth;
@@ -140,6 +133,7 @@ function city(){
                     {makeRoad(r)}
                 </Fragment>
             ))}
+            
             <City.BigBuilding position={[0, 0, -2.1]} scale={0.5}/>
             <City.BrownBulding position={[5, 0, -2]} scale={0.5} />
             <City.BuildingGreen position={[10, 0, -2]} scale={0.5} />

@@ -54,7 +54,7 @@ export type Team = {
     color: string;
     players: Player[];
     ready: boolean;
-    position: [number, number, number];
+    position: number;
 }
 
 export type GameRespond = {
@@ -95,10 +95,11 @@ export type WallProps = {
 
 export type CharacterProps = {
     gender: "man" | "woman";
-    position: React.RefObject<[number, number, number]>;
+    position: React.RefObject<[number, number, number][]>;
     animation?: string;
     color?: string;
     scale?: number;
+    setIsPlayerArrived: (val: string) => void;
 }
 
 export type CardField = {
@@ -126,3 +127,9 @@ export type CameraMessage = {
     candidate?: RTCIceCandidateInit;
     from_player_id?: string;
 };
+
+export type Junction = { 
+    name: string, 
+    type: string, 
+    pos: [number, number, number]
+}

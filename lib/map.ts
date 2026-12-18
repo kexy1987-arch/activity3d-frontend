@@ -1,3 +1,5 @@
+import { Junction } from "./types";
+
 type JunctionType = "start" | "finish" | "leftT" | "rigthT" | "topT" | "bottomT" | "cross" | "straigth" | "cornerBL" | "cornerBR" | "cornerTL" | "cornerTR";
 type JunctionField = "start" | "finish" | "field1" | "field2" | "field3" | "field4" | "field5" | "field6" | "";
 
@@ -157,7 +159,7 @@ export class Map{
 
         const visited = new Set<RoadJunctionNode>();
 
-        const positions: {name: string, type: string, pos:[number, number, number]}[] = [];
+        const positions: Junction[] = [];
 
         while (queue.length > 0){
 

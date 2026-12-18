@@ -1,4 +1,5 @@
 import { Team, PathPos, WallProps } from "./types";
+import type { Map } from "./map";
 
 //-------------------------------------
 // TitleCase
@@ -267,4 +268,37 @@ export function clearCanvas( canvasRef: React.RefObject<HTMLCanvasElement | null
 
     ctx.beginPath()
     
+}
+
+
+//--------------------------------------------
+// Set Route
+//----------------------------------------
+
+
+export function setRoute(startNum: number, endNum: number, map: Map): [number, number, number][] {
+    let start = "start";
+    let end = "finish";
+
+    if (startNum === 0) {
+        start = "start";
+    } else if(startNum >= 49){
+        start = "finish"
+    }else {
+        start = `s${startNum}`;
+    }
+
+    if (endNum >= 49) {
+        end = "finish";
+    } else if( endNum === 0) {
+        end = "start"
+    } else {
+        end = `s${endNum}`;
+    }
+
+    const pos = map.findRoute(start, end);
+
+    if (pos && pos.length) return pos.map(p => p.position);
+
+    return [map.start.position];
 }
