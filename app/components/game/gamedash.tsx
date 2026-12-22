@@ -7,8 +7,11 @@ import React, { useState, useEffect, useRef } from "react"
 import { checkAnswer } from "@/lib/actions"
 import { stream, recevieStream } from "@/lib/helpers"
 import Draw from "./draw"
+import map from "@/lib/map"
 
 type FieldKey =
+    "start"
+    | "finish"
     | "field1"
     | "field2"
     | "field3"
@@ -51,6 +54,12 @@ export default function GameDash({showDash, setShowDash, canvasRef,posRef, pcRef
         }
     }, [])
 
+    useEffect(() => {
+        const currentField = map.findJunction(`s${currentTeam?.position}`);
+        
+        if(currentField?.field) setField(currentField.field);
+    }, [currentTeam])
+
     function recognitionStart(){
         const recognition = new ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition ) as SpeechRecognition;
         recognitionRef.current = recognition;
@@ -72,8 +81,10 @@ export default function GameDash({showDash, setShowDash, canvasRef,posRef, pcRef
     }
 
     async function reqCard(score: number, field: string, roomId: string){
+
         const cardReq = await getWord(score, field, roomId);
         const word = cardReq.word;
+        
 
         setWord(word.word);
         setIsOpen(word.open);
@@ -124,6 +135,30 @@ export default function GameDash({showDash, setShowDash, canvasRef,posRef, pcRef
 
     }, [currentPlayer?.id, offer])
 
+    function getFieldImgLink(field: string): string {
+        switch (field) {
+            case "field1":
+                return "/tileImgs/dblueR.jpg";
+
+            case "field2":
+                return "/tileImgs/greenR.jpg";
+
+            case "field3":
+                return "/tileImgs/lblueR.jpg";                
+
+            case "field4":
+                return "/tileImgs/orangeR.jpg";                
+
+            case "field5":
+                return "/tileImgs/pinkR.jpg";                
+
+            case "field6":
+                return "/tileImgs/yellowR.jpg";                
+        }
+
+        return "";
+    };
+
     
 
     return(
@@ -169,6 +204,16 @@ export default function GameDash({showDash, setShowDash, canvasRef,posRef, pcRef
                             </div>
                             <p className="text-center text-xl mt-1 py-1" style={{ background: `${currentTeam.color}` }}>{currentPlayer.name}</p>
                         </div>
+                        <div className="w-30 h-fit text-yellow-400 rounded-xl overflow-hidden shadow-[var(--shadow)] border-3 bg-white">
+                            {field && 
+                                <Image 
+                                    src={getFieldImgLink(field)}
+                                    width={300}
+                                    height={0}
+                                    alt={field as string}
+                                />
+                            }
+                        </div>
                     </div>}
                     
 
@@ -199,15 +244,44 @@ export default function GameDash({showDash, setShowDash, canvasRef,posRef, pcRef
 
                 </div>
             </div>
-            {showDash && <div className="p-2 space-y-3 shadow-[var(--shadow)] text-center absolute top-[50%] left-[50%] translate-[-50%] w-fit h-fit rounded-2xl text-yellow-300 text-2xl bg-green-700" style={{
-                border: `${isOpen ? "3px solid red" : "3px solid gold"}`}} >
-                {field !== "field3" && <video 
+            <div className={`
+                ${showDash ? "" : "hidden"}
+                p-2 
+                space-y-3 
+                shadow-[var(--shadow)] 
+                text-center 
+                absolute 
+                top-[50%] 
+                left-[50%] 
+                translate-[-50%] 
+                w-fit 
+                h-fit 
+                rounded-2xl 
+                text-yellow-300 
+                text-2xl 
+                bg-green-700`}
+                style={{border: `${isOpen ? "3px solid red" : "3px solid gold"}`}} >
+                <video 
                     ref={videoRef}
                     autoPlay
                     playsInline
-                    className="w-80 mx-auto rounded-xl border-3"
-                />}
-                {field === "field3" && <Draw canvasRef={canvasRef} wsRef={wsRef} currentPlayerId={currentPlayer!.id!} playerId={playerId} posRef={posRef}/>}
+                    className={`w-80 rounded-xl ${field === "field2" || field === "field6"
+                            ? "hidden"
+                            : ""
+                        }`}
+                />
+                <div className={`${field !== "field2" && field !== "field6"
+                    ? "hidden"
+                    : ""
+                    }`}>
+                    <Draw
+                        canvasRef={canvasRef}
+                        wsRef={wsRef}
+                        currentPlayerId={currentPlayer!.id!}
+                        playerId={playerId}
+                        posRef={posRef}
+                    />
+                </div>
                 {word &&
                     <span>
                         {word}
@@ -220,7 +294,7 @@ export default function GameDash({showDash, setShowDash, canvasRef,posRef, pcRef
                         <button onMouseDown={() => recognitionStart()} onMouseUp={() => recognitionEnd()} className="border-2 p-2">Hold for Answer</button>
                     </div>
                 }
-            </div>}
+            </div>
             
             {playerId === currentPlayer?.id && !word && <div className="w-full p-5 h-fit absolute bottom-0">
                 <div className="bg-red-700/30 p-3 rounded-2xl border-3 shadow-[var(--shadow)] overflow-hidden">

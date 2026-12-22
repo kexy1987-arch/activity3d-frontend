@@ -166,7 +166,7 @@ export class Map{
             const current = queue.shift()!;
             if (visited.has(current)) continue;
 
-            positions.push({name: current.name, type: current.type, pos: current.position});
+            positions.push({name: current.name, field: current.field, type: current.type, pos: current.position});
             visited.add(current);
 
             if(current.connections.length > 0){

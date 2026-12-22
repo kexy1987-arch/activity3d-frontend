@@ -5,6 +5,7 @@ import * as City from "../models/city_pack_models"
 import map from "@/lib/map";
 import { Fragment } from "react";
 import type { Junction } from "@/lib/types";
+import Tile from "../models/tile";
 
 const roadHeigth = -0.06;
 
@@ -39,7 +40,7 @@ function makeRoad(road: {startName: string, endName: string, start: [number, num
 
     return path.slice(1).map(p => (
         <Fragment key={`straight-${p[0]}-${p[2]}`}>
-            <City.RoadStraigth position={p} rotation={road.start[0] !== road.end[0] ? [0, Math.PI / 2, 0] : [0, 0, 0]} label={`${road.startName}-${road.endName}`} />
+            <City.RoadStraigth position={p} rotation={road.start[0] !== road.end[0] ? [0, Math.PI / 2, 0] : [0, 0, 0]} />
         </Fragment>
     ))
 }
@@ -85,34 +86,40 @@ function makeJunction(junction: Junction) {
 
     switch (junction.type) {
         case "leftT":
-            return <City.RoadTSplit position={junction.pos} rotation={rotateJunction(junction.type)} label={junction.name} />
+        
+            return <City.RoadTSplit position={junction.pos} rotation={rotateJunction(junction.type)} />
 
         case "rigthT":
-            return <City.RoadTSplit position={junction.pos} rotation={rotateJunction(junction.type)} label={junction.name} />
+            return <City.RoadTSplit position={junction.pos} rotation={rotateJunction(junction.type)} />
 
         case "topT":
-            return <City.RoadTSplit position={junction.pos} rotation={rotateJunction(junction.type)} label={junction.name} />
+            return <City.RoadTSplit position={junction.pos} rotation={rotateJunction(junction.type)} />
 
         case "bottomT":
-            return <City.RoadTSplit position={junction.pos} rotation={rotateJunction(junction.type)} label={junction.name} />
+            return <City.RoadTSplit position={junction.pos} rotation={rotateJunction(junction.type)} />
 
         case "cornerBL":
-            return <City.RoadCorner position={junction.pos} rotation={rotateJunction(junction.type)} label={junction.name} />
+            return <City.RoadCorner position={junction.pos} rotation={rotateJunction(junction.type)} />
 
         case "cornerBR":
-            return <City.RoadCorner position={junction.pos} rotation={rotateJunction(junction.type)} label={junction.name} />
+            return <City.RoadCorner position={junction.pos} rotation={rotateJunction(junction.type)}  />
 
         case "cornerTL":
-            return <City.RoadCorner position={junction.pos} rotation={rotateJunction(junction.type)} label={junction.name} />
+            return <City.RoadCorner position={junction.pos} rotation={rotateJunction(junction.type)} />
 
         case "cornerTR":
-            return <City.RoadCorner position={junction.pos} rotation={rotateJunction(junction.type)} label={junction.name} />
+            return <City.RoadCorner position={junction.pos} rotation={rotateJunction(junction.type)} />
 
         case "cross":
-            return <City.RoadJunction position={junction.pos} rotation={rotateJunction(junction.type)} label={junction.name} />
+            return <City.RoadJunction position={junction.pos} rotation={rotateJunction(junction.type)} />
 
         default:
-            return <City.RoadStraigth position={junction.pos} rotation={[0, junction.pos[0] === 80 || junction.pos[0] === -80 ? 0 : Math.PI / 2, 0]} label={junction.name} />
+            return <group position={junction.pos}>
+                    <City.RoadStraigth />
+                    <City.RoadStraigth rotation={[0, Math.PI / 2, 0]}/>
+                </group>
+            
+            
 
     }
 
@@ -126,6 +133,7 @@ function city(){
             {junctionPositions.map((junction, i) => (
                 <Fragment key={junction.name + i}>
                     {makeJunction(junction)}
+                    {junction.field && <Tile field={junction.field} position={junction.pos} />}
                 </Fragment>
             ))}
             {roadPositions.map((r, i) => (
@@ -133,13 +141,6 @@ function city(){
                     {makeRoad(r)}
                 </Fragment>
             ))}
-            
-            <City.BigBuilding position={[0, 0, -2.1]} scale={0.5}/>
-            <City.BrownBulding position={[5, 0, -2]} scale={0.5} />
-            <City.BuildingGreen position={[10, 0, -2]} scale={0.5} />
-            <City.BuildingRed position={[15, 0, -2]} scale={0.5} />
-            <City.BuildingRedCorner position={[20, 0, -4]} scale={0.5} />
-            <City.Car position={[0, 0 , -0.3]} rotation={[0, Math.PI /2, 0]} scale={0.3}/>
         </>
     )
 }

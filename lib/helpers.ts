@@ -172,12 +172,14 @@ export function randomPathFlat({ x = 1, y = 1, z = 1}, length: number, width: nu
 //-------------------------------------
 
 export async function stream(roomId: string, senderId: string, videoRef: React.RefObject<HTMLVideoElement | null>, ws: WebSocket, pcRef: React.RefObject<RTCPeerConnection | null>){
-    if(!videoRef.current) return;
+    const video = videoRef.current;
+    if(!video) return;
     const stream = await navigator.mediaDevices.getUserMedia({
         video: true,
         audio: true
     })
-    videoRef.current.srcObject = stream;
+
+    video.srcObject = stream;
     
     const pc = pcRef.current = new RTCPeerConnection();
 

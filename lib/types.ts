@@ -100,6 +100,7 @@ export type CharacterProps = {
     color?: string;
     scale?: number;
     setIsPlayerArrived: (val: string) => void;
+    currentPlayerPositionRef: React.RefObject<[number, number, number] | null>;
 }
 
 export type CardField = {
@@ -130,6 +131,7 @@ export type CameraMessage = {
 
 export type Junction = { 
     name: string, 
-    type: string, 
+    type: string,
+    field: string;
     pos: [number, number, number]
 }

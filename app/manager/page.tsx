@@ -1,5 +1,6 @@
 import CardUpload from "./cardUpload"
 import type { Card } from "@/lib/types"
+import MapBuilder from "./map_builder"
 
 export default async function Page(){
     async function uploadCard(card: Card): Promise<{ ok: boolean, message: string }>{
@@ -18,6 +19,7 @@ export default async function Page(){
     return(
         <div>
             <CardUpload uploadCard={uploadCard}/>
+            <MapBuilder />
         </div>
     )
 }

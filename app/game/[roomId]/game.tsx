@@ -28,6 +28,8 @@ export default function Game({roomId, player}: Props){
     const team3LastPos = useRef<number>(null);
     const team4LastPos = useRef<number>(null);
     const cameraPositionRef = useRef<[number, number, number][]>([[0, 30, 0]]);
+    const currentPlayerPositionRef = useRef<[number, number, number] | null>(null);
+
     const [room, setRoom] = useState<Room | undefined>(undefined);
     const [word, setWord] = useState("");
     const teamRef = useRef<Team>(null);
@@ -47,7 +49,6 @@ export default function Game({roomId, player}: Props){
     const posRef = useRef({x: 0, y: 0});
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [showDash, setShowDash] = useState(false);
-    const [showCards, setShowCards] = useState(true);
 
 
     useEffect(() => {
@@ -67,7 +68,6 @@ export default function Game({roomId, player}: Props){
 
             setCurrentPlayer(nextPlayer);
             setCurrentTeam(nextTeam);
-            setShowCards(true);
             setWord("");
             setAnswer("");
             
@@ -143,25 +143,25 @@ export default function Game({roomId, player}: Props){
                     team1LastPos.current = teams[0].position;
                     const team1Route = setRoute(team1LastPos.current, teams[0].position, map);
                     team1Pos.current = team1Route;
-                    cameraPositionRef.current = team1Route;
+        
                 }
                 if (teams[1]) {
                     team2LastPos.current = teams[1].position;
                     const team2Route = setRoute(team2LastPos.current, teams[1].position, map);
                     team2Pos.current = team2Route;
-                    cameraPositionRef.current = team2Route;
+                    
                 }
                 if (teams[2]) {
                     team3LastPos.current = teams[2].position;
                     const team3Route = setRoute(team3LastPos.current, teams[2].position, map);
                     team3Pos.current = team3Route;
-                    cameraPositionRef.current = team3Route;
+                    
                 }
                 if (teams[3]) {
                     team4LastPos.current = teams[3].position;
                     const team4Route = setRoute(team4LastPos.current, teams[3].position, map);
                     team4Pos.current = team4Route;
-                    cameraPositionRef.current = team4Route;
+                    
                 }
 
                 
@@ -187,6 +187,7 @@ export default function Game({roomId, player}: Props){
                 setIsPlayerArrived("");
                 
                 if(res.message === "next round"){
+                    console.log("NEXT_ROUND")
                     const currTeam = res.next_team;
                     setShowDash(false);
                     setRoom(res.room);
@@ -195,38 +196,28 @@ export default function Game({roomId, player}: Props){
 
                     const teams = res.room.teams;
 
-                    console.log("TEAMS: ", teams)
-
-                    if (teams[0] && team1LastPos.current) {
+                    if (teams[0] && (team1LastPos.current || team1LastPos.current === 0)) {
                         const team1Route = setRoute(team1LastPos.current, teams[0].position, map);
 
                         team1Pos.current = team1Route;
-                        
-                        if(teams[0]. position !== team1LastPos.current){
-                            cameraPositionRef.current = team1Route;
-                        }
 
                         team1LastPos.current = teams[0].position;
+
+                        console.log("TEAM1", team1Route)
                         
                     }
-                    if (teams[1] && team2LastPos.current) {
+                    if (teams[1] && (team2LastPos.current || team2LastPos.current === 0)) {
                         const team2Route = setRoute(team2LastPos.current, teams[1].position, map);
                         
                         team2Pos.current = team2Route;
-                        
-                        if (teams[1].position !== team2LastPos.current) {
-                            cameraPositionRef.current = team2Route;
-                        }
 
                         team2LastPos.current = teams[1].position;
+
+                        console.log("TEAM2", team2Route)
                     }
                     if (teams[2] && team3LastPos.current) {
                         const team3Route = setRoute(team3LastPos.current, teams[2].position, map);
                         team3Pos.current = team3Route;
-                        
-                        if (teams[2].position !== team3LastPos.current) {
-                            cameraPositionRef.current = team3Route;
-                        }
 
                         team3LastPos.current = teams[2].position;
                     }
@@ -234,10 +225,6 @@ export default function Game({roomId, player}: Props){
                         const team4Route = setRoute(team4LastPos.current, teams[3].position, map);
 
                         team4Pos.current = team4Route;
-                        
-                        if (teams[3].position !== team4LastPos.current) {
-                            cameraPositionRef.current = team4Route;
-                        }
 
                         team4LastPos.current = teams[3].position;
                     }
@@ -286,7 +273,6 @@ export default function Game({roomId, player}: Props){
             if(data.event === "card_selected"){
                 console.log("card_selected")
                 setShowDash(true);
-                setShowCards(false);
             }
         }
     }, [])
@@ -315,11 +301,11 @@ export default function Game({roomId, player}: Props){
                     ))}
                 </div>
             </div>}
-            <GameDash showDash={showDash} setShowDash={setShowDash} canvasRef={canvasRef} posRef={posRef} pcRef={pcRef} offer={offer} wsRef={wsRef} roomId={roomId} teamRef={teamRef} word={word} setWord={setWord} answer={answer} setAnswer={setAnswer} teams={room.teams} currentPlayer={currentPlayer} currentTeam={currentTeam} playerId={player.id!}/>
+            {1 && <GameDash showDash={showDash} setShowDash={setShowDash} canvasRef={canvasRef} posRef={posRef} pcRef={pcRef} offer={offer} wsRef={wsRef} roomId={roomId} teamRef={teamRef} word={word} setWord={setWord} answer={answer} setAnswer={setAnswer} teams={room.teams} currentPlayer={currentPlayer} currentTeam={currentTeam} playerId={player.id!}/>}
             <div className="h-full">
                <Canvas>
-                    <CameraRig position={cameraPositionRef} />
-                    <OrbitControls />
+                    {1 && <CameraRig position={cameraPositionRef} currentPlayerPositionRef={currentPlayerPositionRef} />}
+                    {0 && <OrbitControls enabled />}
                     <Sky 
                         distance={450000}
                         sunPosition={[30, 20, 0]}
@@ -332,10 +318,10 @@ export default function Game({roomId, player}: Props){
                         <meshStandardMaterial color="green" />
                     </mesh>
                     <CityWord/>
-                    {room.teams[0] && <Character position={team1Pos} animation={"Idle"} gender={"man"} color={"red"} scale={0.3} setIsPlayerArrived={setIsPlayerArrived} />}
-                    {room.teams[1] && <Character position={team2Pos} animation={"Idle"} gender={"man"} color={"green"} scale={0.3} setIsPlayerArrived={setIsPlayerArrived} />}
-                    {room.teams[2] && <Character position={team3Pos} animation={"Idle"} gender={"man"} color={"blue"} scale={0.3} setIsPlayerArrived={setIsPlayerArrived} />}
-                    {room.teams[3] && <Character position={team4Pos} animation={"Idle"} gender={"man"} color={"yellow"} scale={0.3} setIsPlayerArrived={setIsPlayerArrived} />}                   
+                    {room.teams[0] && <Character position={team1Pos} animation={"Idle"} gender={"man"} color={"red"} scale={0.3} setIsPlayerArrived={setIsPlayerArrived} currentPlayerPositionRef={currentPlayerPositionRef} />}
+                    {room.teams[1] && <Character position={team2Pos} animation={"Idle"} gender={"man"} color={"green"} scale={0.3} setIsPlayerArrived={setIsPlayerArrived} currentPlayerPositionRef={currentPlayerPositionRef} />}
+                    {room.teams[2] && <Character position={team3Pos} animation={"Idle"} gender={"man"} color={"blue"} scale={0.3} setIsPlayerArrived={setIsPlayerArrived} currentPlayerPositionRef={currentPlayerPositionRef} />}
+                    {room.teams[3] && <Character position={team4Pos} animation={"Idle"} gender={"man"} color={"yellow"} scale={0.3} setIsPlayerArrived={setIsPlayerArrived} currentPlayerPositionRef={currentPlayerPositionRef} />}
                 </Canvas>
             </div>
         </div>

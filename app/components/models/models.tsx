@@ -1,5 +1,5 @@
 import { useGLTF, useAnimations } from "@react-three/drei"
-import { JSX, useRef } from "react"
+import React, { JSX, useRef } from "react"
 import { SkeletonUtils } from "three/examples/jsm/Addons.js"
 import { useMemo, useEffect } from "react"
 import * as THREE from "three";
@@ -11,12 +11,14 @@ type PrimitiveProps = Omit<JSX.IntrinsicElements['primitive'], 'object'>
 export function Man({ 
     color, 
     position, 
-    setIsPlayerArrived, 
+    setIsPlayerArrived,
+    currentPlayerPositionRef,
     ...props }: PrimitiveProps 
     & { animation?: string, 
         color?: string, 
         position: React.RefObject<[number, number, number][]>, 
-        setIsPlayerArrived: (val: string) => void 
+        setIsPlayerArrived: (val: string) => void,
+        currentPlayerPositionRef: React.RefObject<[number, number, number] | null>
     }) {
 
     const { scene, animations } = useGLTF('/models/man.glb')
@@ -120,13 +122,19 @@ export function Man({
             groupRef.current.position.add(
                 direction.current.multiplyScalar(Math.min(step, distance))
             );
+
+            if (groupRef.current) {
+                const { x, y, z } = groupRef.current.position;
+
+                currentPlayerPositionRef.current = [x, y, z]
+            }
         }
 
         if (moving !== movingRef.current) {
             movingRef.current = moving;
 
             const idle = actions["CharacterArmature|Idle"];
-            const walk = actions["CharacterArmature|Walk"];
+            const walk = actions["CharacterArmature|Run"];
 
             if (moving) {
                 idle?.fadeOut(0.2);
@@ -154,6 +162,7 @@ export function Man({
             } else if (!arrivalRef.current) {
                 arrivalRef.current = true;
                 setIsPlayerArrived(color!);
+                currentPlayerPositionRef.current = null
 
                 console.log("arrived")
             }

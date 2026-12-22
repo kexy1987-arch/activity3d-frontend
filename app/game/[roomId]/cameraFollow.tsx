@@ -5,10 +5,11 @@ import { useRef } from "react"
 
 
 type Rig = {
-    position: React.RefObject<[number, number, number][]>
+    position: React.RefObject<[number, number, number][]>;
+    currentPlayerPositionRef: React.RefObject<[number, number, number] | null>;
 }
 
-export function CameraRig({position}: Rig) {
+export function CameraRig({position, currentPlayerPositionRef}: Rig) {
     const characterPos = useRef(new Vector3());
     const desiredPos = useRef(new Vector3());
     const offSet =  useRef(new Vector3(5, 3, 2));
@@ -19,9 +20,23 @@ export function CameraRig({position}: Rig) {
 
     useFrame((state, delta) => {
         const positions = position.current;
+        const currentPlayer = currentPlayerPositionRef.current;
+
         if(positions !== prevPath.current){
             pathIndex.current = 0;
             prevPath.current = positions;
+        }
+
+        if(currentPlayer) {
+            characterPos.current.set(...currentPlayer);
+
+            desiredPos.current
+                .copy(characterPos.current)
+                .add(offSet.current)
+
+            state.camera.position.copy(desiredPos.current);
+            lookAtPos.current.copy(characterPos.current);
+            state.camera.lookAt(lookAtPos.current);
         }
 
         if(positions?.[pathIndex.current]) {
