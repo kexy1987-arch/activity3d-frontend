@@ -356,7 +356,7 @@ export function PowerBox(props: PrimitiveProps) {
 }
 
 export function RbBlank(props: PrimitiveProps) {
-    const { scene } = useGLTF('/models/citypack/Rb Blank.glb')
+    const { scene } = useGLTF('/models/citypack/RB Blank.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
     return <primitive object={cloned} {...props} scale={0.8} />
 }
