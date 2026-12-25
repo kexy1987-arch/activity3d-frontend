@@ -43,10 +43,10 @@ export default function MapBuilder(){
     const [isRotating, setIsRotating] = useState(false);
     const rotationRef = useRef(0);
     const [redoList, setRedoList] = useState<MapObject[]>([]);
-    const [toUpdated, setToUpdate] = useState<MapObject | null>(null);
 
     function setSelection(val: keyof typeof City){
-        
+        setPos([pos[0], 0, pos[2]]);
+        setRotation([0, 0, 0]);
         if(selected){
             console.log("!SELECTED")
             setSelected(undefined);
@@ -83,16 +83,17 @@ export default function MapBuilder(){
 
     function rotateObject(e: React.MouseEvent){
         if(!isRotating) return;
+        e.stopPropagation();
         
         if(e.buttons & 2){
             const last = rotationRef.current;
 
             if( last > e.movementX){
-                rotationRef.current -= e.movementX;                
+                rotationRef.current -= e.movementX * 0.1;                
             }
             
             if(last < e.movementX){
-                rotationRef.current += e.movementX;                
+                rotationRef.current += e.movementX * 0.1;                
             }
 
             console.log("Rotation: ", rotationRef.current);
@@ -163,6 +164,11 @@ export default function MapBuilder(){
         <div className="h-[800px]">
             <Canvas camera={{ position: [0, 20, 0] }} className="h-[80%]" onClick={() => placeObject()} onMouseDown={() => setIsRotating(true)} onPointerMove={(e) => rotateObject(e)} onMouseUp={() => rotationEnd()}>
                 <MouseTracker isRotating={isRotating} setSelected={setPos}/>
+                <gridHelper 
+                                        args={[400, 400, "red", "gray"]} 
+                                        position={[0, 0.01, 0]}
+                                        renderOrder={10}
+                                        />
                 <OrbitControls 
                     enabled 
                     mouseButtons={{
