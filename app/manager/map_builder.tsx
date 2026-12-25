@@ -6,7 +6,7 @@ import * as City from "../components/models/city_pack_models"
 import { Canvas, useThree, useFrame } from "@react-three/fiber"
 import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
-import { updateMapObjects } from "@/lib/actions"
+import { updateMapObjects, getMapObjects } from "@/lib/actions"
 
 export type MapObject = {
     name: keyof typeof City;
@@ -41,9 +41,9 @@ export default function MapBuilder(){
     const [objectList, setObjectList] = useState<MapObject[]>([]);
     const [rotation, setRotation] = useState<[number, number, number]>([0, 0, 0]);
     const [isRotating, setIsRotating] = useState(false);
-    const lastRef = useRef(0);
     const rotationRef = useRef(0);
     const [redoList, setRedoList] = useState<MapObject[]>([]);
+    const [toUpdated, setToUpdate] = useState<MapObject | null>(null);
 
     function setSelection(val: keyof typeof City){
         
@@ -69,7 +69,7 @@ export default function MapBuilder(){
         setObjectList(prev => ([...prev, obj]))
 
         setSelected(undefined);
-        rotationRef.current = lastRef.current = 0;
+        rotationRef.current = 0;
     }
 
     function makeModel({name, position, rotation}:MapObject){
@@ -85,22 +85,15 @@ export default function MapBuilder(){
         if(!isRotating) return;
         
         if(e.buttons & 2){
-            const last = lastRef.current;
+            const last = rotationRef.current;
 
-            console.log("CLIENTX: ", e.clientX)
-            console.log("LAST: ", last)
-
-            if( last > e.clientX){
-                rotationRef.current -= 2;
-                
+            if( last > e.movementX){
+                rotationRef.current -= e.movementX;                
             }
             
-            if(last < e.clientX){
-                rotationRef.current += 2;
-                
+            if(last < e.movementX){
+                rotationRef.current += e.movementX;                
             }
-
-            lastRef.current = e.clientX;
 
             console.log("Rotation: ", rotationRef.current);
             setRotation([0, rotationRef.current * (Math.PI / 180), 0])
@@ -135,11 +128,27 @@ export default function MapBuilder(){
         if(redoList.length) setObjectList(redoList);
     }
 
+    async function loadMap(){
+        const map = await getMapObjects();
+        if(map.length) setObjectList(map);
+    }
+
     async function saveMap(){
-        alert("Changes are not reversible!!!");
-        const update = await updateMapObjects(objectList);
-        const results = await update;
-        console.log(results);
+        const sure = window.confirm("Changes are not reversible!!!");
+        if(sure){
+            const update = await updateMapObjects(objectList);
+            const results = await update;
+            if(results.ok){
+                alert("MAP UPDATED")
+            }
+        }
+    }
+
+    async function resetMap(){
+        const sure = window.confirm("Are you sure?");
+        if(sure){
+            setObjectList([]);
+        }
     }
 
     useEffect(() => {
@@ -185,6 +194,8 @@ export default function MapBuilder(){
                 <button onClick={() => removeLastObj()} className="bg-red-500 p-2 rounded shadow-[var(--shadow)]">Undo</button>
                 <button onClick={() => redoObject()} className="bg-yellow-500 p-2 rounded shadow-[var(--shadow)]">Redo</button>
                 <button onClick={() => saveMap()} className="bg-green-500 p-2 rounded shadow-[var(--shadow)]">Save Map</button>
+                <button onClick={() => loadMap()} className="bg-blue-500 p-2 rounded shadow-[var(--shadow)]">Load Map</button>
+                <button onClick={() => resetMap()} className="bg-red-500 p-2 rounded shadow-[var(--shadow)]">Reset Map</button>
             </div>
             <div className="overflow-x-scroll w-full p-3 bg-green-700">
                 <div className="flex gap-2 w-fit">

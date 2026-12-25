@@ -41,7 +41,7 @@ export async function checkAnswer(room_id: string, word: string, answer: string,
 export async function updateMapObjects(list: MapObject[]){
     "use server"
 
-    const updateReq = await fetch(`${backendUrl}/game_manager/board/map_objects`, {
+    const updateReq = await fetch(`${backendUrl}/card-manager/board/map_objects`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -50,4 +50,14 @@ export async function updateMapObjects(list: MapObject[]){
     })
 
     return await updateReq.json();
+}
+
+export async function getMapObjects(){
+    "use server"
+
+    const getReq = await fetch(`${backendUrl}/card-manager/board/get_map_objects`)
+
+    const res = await getReq.json();
+
+    return res.list.objects;
 }

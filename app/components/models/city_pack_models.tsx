@@ -206,7 +206,7 @@ export function BuildingRed(props: PrimitiveProps) {
 }
 
 export function BusStopSign(props: PrimitiveProps) {
-    const { scene } = useGLTF('/models/citypack/Bus Stop Sign.glb')
+    const { scene } = useGLTF('/models/citypack/Bus stop sign.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
     return <primitive object={cloned} {...props} scale={0.04} />
 }
