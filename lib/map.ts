@@ -729,7 +729,7 @@ map.addJunction(j3, sj0);
 //C2-C3
 
 map.addJunction(j7, c2);
-map.addJunction(c14, c2);
+map.addJunction(c15, c2);
 
 map.addJunction(c2, c15);
 map.addJunction(sj4, c15);
