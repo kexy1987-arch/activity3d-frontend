@@ -362,7 +362,7 @@ export function RbBlank(props: PrimitiveProps) {
 }
 
 export function RockBandPoster(props: PrimitiveProps) {
-    const { scene } = useGLTF('/models/citypack/Rock Band Poster.glb')
+    const { scene } = useGLTF('/models/citypack/Rock band poster.glb')
     const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
     return <primitive object={cloned} {...props} scale={0.3} />
 }
