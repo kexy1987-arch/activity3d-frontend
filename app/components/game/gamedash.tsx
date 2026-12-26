@@ -37,12 +37,12 @@ type Props = {
     canvasRef: React.RefObject<HTMLCanvasElement | null>;
     showDash: boolean;
     setShowDash: (val: boolean) => void;
+    scoreRef: React.RefObject<number>;
 }
 
-export default function GameDash({showDash, setShowDash, canvasRef,posRef, pcRef, offer, wsRef, roomId, teamRef, word, setWord, answer, setAnswer, teams, currentPlayer, currentTeam, playerId}: Props){
+export default function GameDash({scoreRef, showDash, setShowDash, canvasRef,posRef, pcRef, offer, wsRef, roomId, teamRef, word, setWord, answer, setAnswer, teams, currentPlayer, currentTeam, playerId}: Props){
     const [field, setField] = useState<FieldKey>("field3");
-    const [isOpen, setIsOpen] = useState(false);    
-    const [score, setScore] = useState(3);
+    const [isOpen, setIsOpen] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
     const recognitionRef = useRef<SpeechRecognition>(null);
 
@@ -88,22 +88,22 @@ export default function GameDash({showDash, setShowDash, canvasRef,posRef, pcRef
 
         setWord(word.word);
         setIsOpen(word.open);
-        setScore(score);
         setShowDash(true);
 
         const ws = wsRef.current;
 
         if(ws){
             ws.send(JSON.stringify({
-                event: "card_selected"
+                event: "card_selected",
+                score: score
             }))
         }
     }
 
     useEffect(() => {
         async function getDecision() {
-            if (answer && teamRef.current) {
-                await checkAnswer(roomId, word, answer, teamRef.current.id!, score, isOpen);
+            if (answer && teamRef.current && scoreRef.current) {
+                await checkAnswer(roomId, word, answer, teamRef.current.id!, scoreRef.current, isOpen);
             }
         }        
         getDecision();

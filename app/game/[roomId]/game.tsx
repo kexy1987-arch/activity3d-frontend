@@ -49,6 +49,7 @@ export default function Game({roomId, player}: Props){
     const posRef = useRef({x: 0, y: 0});
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [showDash, setShowDash] = useState(false);
+    const scoreRef = useRef(3);
 
 
     useEffect(() => {
@@ -271,8 +272,8 @@ export default function Game({roomId, player}: Props){
             }
 
             if(data.event === "card_selected"){
-                console.log("card_selected")
                 setShowDash(true);
+                scoreRef.current = data.score;
             }
         }
     }, [])
@@ -301,11 +302,30 @@ export default function Game({roomId, player}: Props){
                     ))}
                 </div>
             </div>}
-            {1 && <GameDash showDash={showDash} setShowDash={setShowDash} canvasRef={canvasRef} posRef={posRef} pcRef={pcRef} offer={offer} wsRef={wsRef} roomId={roomId} teamRef={teamRef} word={word} setWord={setWord} answer={answer} setAnswer={setAnswer} teams={room.teams} currentPlayer={currentPlayer} currentTeam={currentTeam} playerId={player.id!}/>}
+            <GameDash 
+                showDash={showDash} 
+                setShowDash={setShowDash} 
+                canvasRef={canvasRef} 
+                posRef={posRef} 
+                pcRef={pcRef} 
+                offer={offer} 
+                wsRef={wsRef} 
+                roomId={roomId} 
+                teamRef={teamRef} 
+                word={word} 
+                setWord={setWord} 
+                answer={answer} 
+                setAnswer={setAnswer} 
+                teams={room.teams} 
+                currentPlayer={currentPlayer} 
+                currentTeam={currentTeam} 
+                playerId={player.id!}
+                scoreRef={scoreRef}
+            />
+
             <div className="h-full">
                <Canvas>
-                    {1 && <CameraRig position={cameraPositionRef} currentPlayerPositionRef={currentPlayerPositionRef} />}
-                    {0 && <OrbitControls enabled />}
+                    <CameraRig position={cameraPositionRef} currentPlayerPositionRef={currentPlayerPositionRef} />
                     <Sky 
                         distance={450000}
                         sunPosition={[30, 20, 0]}
